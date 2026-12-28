@@ -8,14 +8,15 @@ import com.svi.model.RollState;
 import com.svi.model.Symbols;
 import com.svi.repository.RollRepository;
 import com.svi.service.GameKeys;
+import java.time.Duration;
 import com.svi.service.DiceRollService;
 import org.springframework.stereotype.Service;
 
 @Service
 public class DiceRollServiceImpl implements DiceRollService {
     private static final long GRACE_MS = 1200;
-    private static final long WAITING_TTL_MS = 10L * 60 * 1000;
-    private static final long GO_HOLD_MS = 60L * 1000;
+    private static final long WAITING_TTL_MS = Duration.ofMinutes(10).toMillis();
+    private static final long GO_HOLD_MS = Duration.ofMinutes(1).toMillis();
     private static final long NOT_SET = 0L;
 
     private final RollRepository repository;

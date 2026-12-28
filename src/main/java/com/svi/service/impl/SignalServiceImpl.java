@@ -8,14 +8,16 @@ import com.svi.model.SignalState;
 import com.svi.repository.SignalRepository;
 import com.svi.service.GameKeys;
 import com.svi.service.SignalService;
+import java.time.Duration;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Function;
 import org.springframework.stereotype.Service;
 
 @Service
 public class SignalServiceImpl implements SignalService {
-    private static final long SIGNAL_TTL_MS = 10L * 60 * 1000;
+    private static final long SIGNAL_TTL_MS = Duration.ofMinutes(10).toMillis();
 
     private final SignalRepository repository;
     private final SignalMapper mapper;
@@ -27,16 +29,12 @@ public class SignalServiceImpl implements SignalService {
 
     @Override
     public synchronized SignalResponse rematch(String key, SignalRequest request) {
-        SignalState state = current(key, request.round());
-        state.rematch().add(request.playerid().toLowerCase(Locale.ROOT));
-        return store(key, request.round(), state);
+        return record(key, request, SignalState::rematch);
     }
 
     @Override
     public synchronized SignalResponse leave(String key, SignalRequest request) {
-        SignalState state = current(key, request.round());
-        state.leave().add(request.playerid().toLowerCase(Locale.ROOT));
-        return store(key, request.round(), state);
+        return record(key, request, SignalState::leave);
     }
 
     @Override
@@ -51,10 +49,13 @@ public class SignalServiceImpl implements SignalService {
                 .orElseGet(() -> new SignalState(copy(Set.of()), copy(Set.of()), now));
     }
 
-    private SignalResponse store(String key, int round, SignalState state) {
+    private SignalResponse record(String key, SignalRequest request,
+                                  Function<SignalState, Set<String>> signal) {
+        SignalState state = current(key, request.round());
+        signal.apply(state).add(request.playerid().toLowerCase(Locale.ROOT));
         SignalState saved = new SignalState(copy(state.rematch()), copy(state.leave()), System.currentTimeMillis());
-        repository.save(GameKeys.roundId(key, round), saved);
-        return mapper.toResponse(GameKeys.normalise(key), round, saved, ResponseMessage.SIGNAL_SAVED);
+        repository.save(GameKeys.roundId(key, request.round()), saved);
+        return mapper.toResponse(GameKeys.normalise(key), request.round(), saved, ResponseMessage.SIGNAL_SAVED);
     }
 
     private static Set<String> copy(Set<String> source) {
