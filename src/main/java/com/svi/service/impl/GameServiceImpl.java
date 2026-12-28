@@ -15,7 +15,6 @@ import com.svi.repository.MoveRepository;
 import com.svi.service.BoardRules;
 import com.svi.service.GameService;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -70,7 +69,7 @@ public class GameServiceImpl implements GameService {
     }
 
     private GameStatus statusOf(List<Move> moves) {
-        List<String> cells = new ArrayList<>(Collections.nCopies(BoardRules.SIZE * BoardRules.SIZE, ""));
+        List<String> cells = new ArrayList<>(rules.emptyCells());
         moves.forEach(move -> cells.set(move.location(), move.symbol()));
         return rules.status(cells);
     }

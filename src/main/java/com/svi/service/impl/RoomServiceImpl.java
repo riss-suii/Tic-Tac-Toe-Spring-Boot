@@ -12,12 +12,12 @@ import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.RoomMapper;
 import com.svi.model.GameStatus;
 import com.svi.model.Room;
+import com.svi.model.Symbols;
 import com.svi.repository.RoomRepository;
 import com.svi.service.GameKeys;
 import com.svi.service.BoardRules;
 import com.svi.service.RoomService;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
@@ -39,15 +39,14 @@ public class RoomServiceImpl implements RoomService {
         String id = GameKeys.normalise(key);
         Room room = repository.findByKey(id).orElse(null);
         if (room == null) {
-            repository.save(new Room(id, false, "",
-                    Collections.nCopies(BoardRules.SIZE * BoardRules.SIZE, "")));
-            return new SeatResponse(id, "X", ResponseMessage.ROOM_JOINED.text());
+            repository.save(new Room(id, false, "", rules.emptyCells()));
+            return new SeatResponse(id, Symbols.X, ResponseMessage.ROOM_JOINED.text());
         }
         if (room.started()) {
             throw new GameRuleException(ErrorMessage.ROOM_FULL);
         }
         repository.save(new Room(id, true, room.lastTile(), room.cells()));
-        return new SeatResponse(id, "O", ResponseMessage.ROOM_JOINED.text());
+        return new SeatResponse(id, Symbols.O, ResponseMessage.ROOM_JOINED.text());
     }
 
     @Override
@@ -64,7 +63,7 @@ public class RoomServiceImpl implements RoomService {
     @Override
     public synchronized RoomResponse move(String key, RoomMoveRequest request) {
         Room room = find(key);
-        int index = request.row() * BoardRules.SIZE + request.column();
+        int index = rules.indexOf(request.row(), request.column());
         checkRules(room, index, request.tile());
         List<String> cells = new ArrayList<>(room.cells());
         cells.set(index, request.tile());

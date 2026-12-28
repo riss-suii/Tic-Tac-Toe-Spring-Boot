@@ -5,6 +5,7 @@ import com.svi.dto.response.DiceRollResponse;
 import com.svi.mapper.DiceRollMapper;
 import com.svi.model.DiceRoll;
 import com.svi.model.RollState;
+import com.svi.model.Symbols;
 import com.svi.repository.RollRepository;
 import com.svi.service.GameKeys;
 import com.svi.service.DiceRollService;
@@ -32,8 +33,8 @@ public class DiceRollServiceImpl implements DiceRollService {
         String key = GameKeys.normalise(request.key());
         String id = GameKeys.roundId(key, request.round());
         RollState old = repository.findById(id).orElse(new RollState(false, false, NOT_SET, now));
-        boolean xReady = old.xReady() || "X".equals(request.tile());
-        boolean oReady = old.oReady() || "O".equals(request.tile());
+        boolean xReady = old.xReady() || Symbols.X.equals(request.tile());
+        boolean oReady = old.oReady() || Symbols.O.equals(request.tile());
         boolean go = xReady && oReady;
         long startAt = go && old.startAtMillis() == NOT_SET ? now + GRACE_MS : old.startAtMillis();
         repository.save(id, new RollState(xReady, oReady, startAt, now));
