@@ -14,12 +14,11 @@ import com.svi.model.GameStatus;
 import com.svi.model.Room;
 import com.svi.model.Symbols;
 import com.svi.repository.RoomRepository;
-import com.svi.service.GameKeys;
 import com.svi.service.BoardRules;
+import com.svi.service.GameKeys;
 import com.svi.service.RoomService;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.stereotype.Service;
 
 @Service

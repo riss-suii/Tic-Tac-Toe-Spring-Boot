@@ -29,12 +29,12 @@ public class SignalServiceImpl implements SignalService {
 
     @Override
     public synchronized SignalResponse rematch(String key, SignalRequest request) {
-        return record(key, request, SignalState::rematch);
+        return addSignal(key, request, SignalState::rematch);
     }
 
     @Override
     public synchronized SignalResponse leave(String key, SignalRequest request) {
-        return record(key, request, SignalState::leave);
+        return addSignal(key, request, SignalState::leave);
     }
 
     @Override
@@ -49,7 +49,7 @@ public class SignalServiceImpl implements SignalService {
                 .orElseGet(() -> new SignalState(copy(Set.of()), copy(Set.of()), now));
     }
 
-    private SignalResponse record(String key, SignalRequest request,
+    private SignalResponse addSignal(String key, SignalRequest request,
                                   Function<SignalState, Set<String>> signal) {
         SignalState state = current(key, request.round());
         signal.apply(state).add(request.playerid().toLowerCase(Locale.ROOT));
