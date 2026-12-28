@@ -22,6 +22,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class FlatFileMoveRepository implements MoveRepository {
     private static final Logger LOG = LoggerFactory.getLogger(FlatFileMoveRepository.class);
+    private static final String SUFFIX = ".txt";
     private static final int FIELD_COUNT = 6;
 
     private final Path folder;
@@ -77,7 +78,7 @@ public class FlatFileMoveRepository implements MoveRepository {
     }
 
     private Path fileFor(String id) {
-        return folder.resolve(id.toLowerCase(Locale.ROOT) + ".txt");
+        return folder.resolve(id.toLowerCase(Locale.ROOT) + SUFFIX);
     }
 
     private void append(String id, String line) {

@@ -7,9 +7,9 @@ import com.svi.model.DiceRoll;
 import com.svi.model.RollState;
 import com.svi.model.Symbols;
 import com.svi.repository.RollRepository;
+import com.svi.service.DiceRollService;
 import com.svi.service.GameKeys;
 import java.time.Duration;
-import com.svi.service.DiceRollService;
 import org.springframework.stereotype.Service;
 
 @Service
