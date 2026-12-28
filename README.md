@@ -14,6 +14,9 @@ Set `JAVA_HOME` to a JDK 25, then:
 
 Settings are in `src/main/resources/application.properties`.
 
+Design notes (layers, request flow, game rules, persistence, validation,
+STOMP topics) are in [docs/architecture.md](docs/architecture.md).
+
 ## Endpoints (under /api/v1)
 
 | Method | Path | Success |
