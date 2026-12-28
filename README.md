@@ -18,7 +18,6 @@ Settings are in `src/main/resources/application.properties`.
 
 | Method | Path | Success |
 |---|---|---|
-| GET | /health | 200 |
 | POST | /games/save | 200 |
 | GET | /games/{gameid} | 200 |
 | GET | /players/{playerid}/games | 200 |
@@ -29,7 +28,6 @@ Settings are in `src/main/resources/application.properties`.
 | POST | /dice/roll | 200 |
 | POST | /signals/rematch/{key}, /signals/leave/{key} | 200 |
 | GET | /signals/{key}?round=n | 200 |
-| GET | /multiplayer/createGame, move, reset, check, board | 200, plain text |
 
 Errors are `{"msg": "..."}`: 400 invalid input, 404 not found, 405, 415, 409 game rule
 (taken cell, wrong turn, game over, room full, not started), 500, 503.
@@ -46,6 +44,16 @@ row or a full board.
 - `records/rooms/room-<KEY>.txt`: `key,started,lastTile,cell0..cell8`
 
 Rooms survive a restart until reset or deleted. Dice and signal syncs are short-lived and stay in memory.
+
+## Real-time updates (STOMP)
+
+Connect to `/ws` (with SockJS fallback) under the context path, e.g.
+`http://localhost:8081/tictactoeserver/ws`, then subscribe:
+
+- `/topic/rooms/{KEY}` — the board (`RoomDto`) after every join/move; on delete, `{"msg": "Room deleted."}`
+- `/topic/rooms` — the lobby (`RoomListResponse`) after every join/move/delete
+
+Messages are published by `RoomServiceImpl` whenever a room changes.
 
 ## Request flow
 
