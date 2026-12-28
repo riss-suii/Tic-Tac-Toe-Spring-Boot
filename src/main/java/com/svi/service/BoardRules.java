@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** Win and draw rules of a 3x3 board. */
 @Component
 public class BoardRules {
     private static final int SIZE = 3;
@@ -17,7 +16,6 @@ public class BoardRules {
             {0, 4, 8}, {2, 4, 6}
     };
 
-    /** A new board, cells stored row by row; an empty string is a free cell. */
     public List<String> emptyCells() {
         return Collections.nCopies(CELL_COUNT, "");
     }

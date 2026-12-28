@@ -55,7 +55,6 @@ public class GameServiceImpl implements GameService {
         return new MoveListResponse(mapper.toDtos(moves), statusOf(moves), ResponseMessage.FOUND.text());
     }
 
-    /** Either symbol may start (the dice decide), then the two take turns. */
     private void checkRules(List<Move> moves, Move next) {
         if (statusOf(moves) != GameStatus.IN_PROGRESS) {
             throw new GameRuleException(ErrorMessage.GAME_OVER);

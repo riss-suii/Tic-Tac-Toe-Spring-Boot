@@ -55,7 +55,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return error(HttpStatus.INTERNAL_SERVER_ERROR, ErrorMessage.SERVER_ERROR);
     }
 
-    /** Every error raised by Spring itself (validation, bad JSON, 404, 405, 415) ends up here. */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object body, HttpHeaders headers,
                                                              HttpStatusCode status, WebRequest request) {

@@ -11,6 +11,5 @@ public interface RoomRepository {
 
     void save(Room room);
 
-    /** Returns false if there was nothing to delete. */
     boolean delete(String key);
 }

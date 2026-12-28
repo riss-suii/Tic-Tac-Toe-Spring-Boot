@@ -8,7 +8,6 @@ public interface MoveRepository {
 
     void save(Move move);
 
-    /** Returns the moves in the order they were saved. */
     List<Move> findByGame(String gameId);
 
     List<String> findGameIdsByPlayer(String playerId);

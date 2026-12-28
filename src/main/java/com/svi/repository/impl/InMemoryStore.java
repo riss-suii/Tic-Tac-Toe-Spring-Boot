@@ -5,7 +5,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
-/** Short-lived sync data, kept in memory only. */
 abstract class InMemoryStore<T> {
     private final Map<String, T> values = new ConcurrentHashMap<>();
 

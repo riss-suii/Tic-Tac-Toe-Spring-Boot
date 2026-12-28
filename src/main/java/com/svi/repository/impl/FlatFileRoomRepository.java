@@ -14,7 +14,6 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Repository;
 
-/** One file per room, one line: key,started,lastTile,cell0,...,cell8 */
 @Repository
 public class FlatFileRoomRepository implements RoomRepository {
     private static final String PREFIX = "room-";

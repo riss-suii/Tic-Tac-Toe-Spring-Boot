@@ -6,7 +6,6 @@ import com.svi.dto.response.RoomResponse;
 import com.svi.dto.response.SeatResponse;
 
 public interface RoomService {
-    /** The first player gets X, the second O. */
     SeatResponse join(String key);
 
     RoomListResponse list();
