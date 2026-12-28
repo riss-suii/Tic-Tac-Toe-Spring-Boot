@@ -2,6 +2,7 @@ package com.svi.exception;
 
 import com.svi.constant.ErrorMessage;
 import com.svi.dto.response.MessageResponse;
+import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -17,6 +18,11 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException e) {
+        return error(HttpStatus.BAD_REQUEST, ErrorMessage.BAD_REQUEST);
+    }
 
     @ExceptionHandler(InvalidRequestException.class)
     public ResponseEntity<Object> handleInvalid(InvalidRequestException e) {
@@ -35,6 +41,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(StorageUnavailableException.class)
     public ResponseEntity<Object> handleUnavailable(StorageUnavailableException e) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, e.reason());
+    }
+
+    @ExceptionHandler(StorageException.class)
+    public ResponseEntity<Object> handleStorage(StorageException e) {
         return error(HttpStatus.SERVICE_UNAVAILABLE, e.reason());
     }
 
