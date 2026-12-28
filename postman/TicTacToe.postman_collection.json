@@ -46,11 +46,12 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/health",
+              "raw": "{{rootUrl}}/actuator/health",
               "host": [
-                "{{baseUrl}}"
+                "{{rootUrl}}"
               ],
               "path": [
+                "actuator",
                 "health"
               ]
             },
@@ -61,58 +62,7 @@
       ]
     },
     {
-      "name": "01 - Health",
-      "item": [
-        {
-          "name": "Health check",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"status is UP\", function () {",
-                  "    pm.expect(pm.response.json().status).to.eql(\"UP\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Tic Tac Toe web service is running.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Tic Tac Toe web service is running.\");",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
-            },
-            "description": "200 with status UP, or 503 with status DOWN when the records folder is not writable."
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "02 - Play a game (X wins top row)",
+      "name": "01 - Play a game (X wins top row)",
       "description": "Saves five moves to one game: X 0, O 3, X 1, O 4, X 2. Run in order.",
       "item": [
         {
@@ -403,7 +353,7 @@
       ]
     },
     {
-      "name": "03 - Games",
+      "name": "02 - Games",
       "item": [
         {
           "name": "Get moves of a game",
@@ -464,7 +414,7 @@
       ]
     },
     {
-      "name": "04 - Players",
+      "name": "03 - Players",
       "item": [
         {
           "name": "Get games of a player",
@@ -518,7 +468,7 @@
       ]
     },
     {
-      "name": "05 - Validation and errors",
+      "name": "04 - Validation and errors",
       "description": "Every request here is expected to fail. None of them saves a move.",
       "item": [
         {
@@ -1819,7 +1769,7 @@
       ]
     },
     {
-      "name": "06 - CORS",
+      "name": "05 - CORS",
       "item": [
         {
           "name": "Preflight for save move",
@@ -1907,12 +1857,12 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/health",
+              "raw": "{{baseUrl}}/rooms",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "health"
+                "rooms"
               ]
             },
             "description": ""
@@ -1922,7 +1872,7 @@
       ]
     },
     {
-      "name": "07 - Dice roll sync",
+      "name": "06 - Dice roll sync",
       "description": "X presses ROLL (WAIT), O presses ROLL (GO with a shared startAt), X asks again (GO, same startAt). A fresh key is generated per run, and the sync state is in memory only.",
       "item": [
         {
@@ -2110,7 +2060,7 @@
       ]
     },
     {
-      "name": "08 - Rooms",
+      "name": "07 - Rooms",
       "item": [
         {
           "name": "X joins",
@@ -2397,7 +2347,7 @@
       ]
     },
     {
-      "name": "09 - Actuator",
+      "name": "08 - Actuator",
       "item": [
         {
           "name": "Actuator health",
