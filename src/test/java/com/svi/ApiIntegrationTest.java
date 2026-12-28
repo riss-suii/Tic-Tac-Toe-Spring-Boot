@@ -7,18 +7,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(properties = "tictactoe.records-path=target/test-records")
 @AutoConfigureMockMvc
 class ApiIntegrationTest {
-    @Autowired
-    private MockMvc mvc;
+    private final MockMvc mvc;
+
+    public ApiIntegrationTest(@Autowired MockMvc mvc) {
+        this.mvc = mvc;
+    }
 
     @Test
     void savesAMoveAndRejectsTheSameSymbolTwice() throws Exception {
