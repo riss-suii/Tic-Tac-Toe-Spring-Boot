@@ -13,6 +13,7 @@ import com.svi.mapper.RoomMapper;
 import com.svi.model.GameStatus;
 import com.svi.model.Room;
 import com.svi.repository.RoomRepository;
+import com.svi.service.GameKeys;
 import com.svi.service.BoardRules;
 import com.svi.service.RoomService;
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public synchronized SeatResponse join(String key) {
-        String id = normalise(key);
+        String id = GameKeys.normalise(key);
         Room room = repository.findByKey(id).orElse(null);
         if (room == null) {
             repository.save(new Room(id, false, "",
@@ -74,7 +75,7 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public synchronized void delete(String key) {
-        if (!repository.delete(normalise(key))) {
+        if (!repository.delete(GameKeys.normalise(key))) {
             throw new RecordNotFoundException();
         }
     }
@@ -95,14 +96,10 @@ public class RoomServiceImpl implements RoomService {
     }
 
     private Room find(String key) {
-        return repository.findByKey(normalise(key)).orElseThrow(RecordNotFoundException::new);
+        return repository.findByKey(GameKeys.normalise(key)).orElseThrow(RecordNotFoundException::new);
     }
 
     private RoomDto toDto(Room room) {
         return mapper.toDto(room, rules.status(room.cells()));
-    }
-
-    private static String normalise(String key) {
-        return key.toUpperCase(Locale.ROOT);
     }
 }

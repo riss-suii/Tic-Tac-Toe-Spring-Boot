@@ -6,8 +6,8 @@ import com.svi.mapper.DiceRollMapper;
 import com.svi.model.DiceRoll;
 import com.svi.model.RollState;
 import com.svi.repository.RollRepository;
+import com.svi.service.GameKeys;
 import com.svi.service.DiceRollService;
-import java.util.Locale;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -29,8 +29,8 @@ public class DiceRollServiceImpl implements DiceRollService {
     public synchronized DiceRollResponse roll(DiceRollRequest request) {
         long now = System.currentTimeMillis();
         repository.deleteIf(state -> isExpired(state, now));
-        String key = request.key().toUpperCase(Locale.ROOT);
-        String id = key + "#" + request.round();
+        String key = GameKeys.normalise(request.key());
+        String id = GameKeys.roundId(key, request.round());
         RollState old = repository.findById(id).orElse(new RollState(false, false, NOT_SET, now));
         boolean xReady = old.xReady() || "X".equals(request.tile());
         boolean oReady = old.oReady() || "O".equals(request.tile());
