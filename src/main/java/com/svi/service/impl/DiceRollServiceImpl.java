@@ -3,7 +3,6 @@ package com.svi.service.impl;
 import com.svi.dto.request.DiceRollRequest;
 import com.svi.dto.response.DiceRollResponse;
 import com.svi.mapper.DiceRollMapper;
-import com.svi.model.DiceRoll;
 import com.svi.model.RollState;
 import com.svi.model.Symbols;
 import com.svi.repository.RollRepository;
@@ -38,10 +37,10 @@ public class DiceRollServiceImpl implements DiceRollService {
         boolean oReady = old.oReady() || Symbols.O.equals(request.tile());
         boolean go = xReady && oReady;
         long startAt = go && old.startAtMillis() == NOT_SET ? now + GRACE_MS : old.startAtMillis();
-        repository.save(id, new RollState(xReady, oReady, startAt, now));
+        RollState saved = new RollState(xReady, oReady, startAt, now);
+        repository.save(id, saved);
         long delayMs = go ? Math.max(0, startAt - now) : 0;
-        return mapper.toResponse(key, request.tile(), request.round(),
-                new DiceRoll(xReady, oReady, delayMs, startAt));
+        return mapper.toResponse(key, request.tile(), request.round(), saved, delayMs);
     }
 
     private static boolean isExpired(RollState state, long now) {
