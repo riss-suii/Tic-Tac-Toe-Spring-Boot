@@ -60,8 +60,8 @@ public class SignalServiceImpl implements SignalService {
     private SignalResponse addSignal(String key, SignalRequest request,
                                   Function<SignalState, Set<String>> signal) {
         SignalState state = current(key, request.round());
-        signal.apply(state).add(request.playerid().toLowerCase(Locale.ROOT));
         SignalState saved = new SignalState(copy(state.rematch()), copy(state.leave()), System.currentTimeMillis());
+        signal.apply(saved).add(request.playerid().toLowerCase(Locale.ROOT));
         repository.save(GameKeys.roundId(key, request.round()), saved);
         return mapper.toResponse(GameKeys.normalise(key), request.round(), saved, ResponseMessage.SIGNAL_SAVED);
     }
