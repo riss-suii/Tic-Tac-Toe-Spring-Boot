@@ -38,7 +38,7 @@ class ApiIntegrationTest {
     void returnsTheSameErrorShapeForBadInput() throws Exception {
         save(UUID.randomUUID().toString(), "Z", 0)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.msg").value("Record could not be saved."));
+                .andExpect(jsonPath("$.msg").value("Invalid request."));
         mvc.perform(get("/api/v1/games/not-a-uuid")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/nothing")).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.msg").value("Record not found."));

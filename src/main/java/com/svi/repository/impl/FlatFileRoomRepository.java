@@ -5,6 +5,7 @@ import com.svi.constant.ErrorMessage;
 import com.svi.exception.StorageException;
 import com.svi.model.Room;
 import com.svi.repository.RoomRepository;
+import com.svi.validation.Patterns;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +21,7 @@ public class FlatFileRoomRepository implements RoomRepository {
     private static final String PREFIX = "room-";
     private static final String SUFFIX = ".txt";
     private static final int FIRST_CELL = 3;
+    private static final int FIELD_COUNT = 12;
 
     private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
     private final Path folder;
@@ -78,7 +80,7 @@ public class FlatFileRoomRepository implements RoomRepository {
             try {
                 return Files.deleteIfExists(file);
             } catch (IOException e) {
-                throw new StorageException(ErrorMessage.UNABLE_TO_SAVE, e);
+                throw new StorageException(ErrorMessage.UNABLE_TO_DELETE, e);
             }
         }
     }
@@ -93,8 +95,17 @@ public class FlatFileRoomRepository implements RoomRepository {
 
     private Room read(Path file) {
         try {
-            String[] fields = Files.readString(file).split(",", -1);
+            String[] fields = Files.readString(file).trim().split(",", -1);
+            if (fields.length != FIELD_COUNT) {
+                throw new StorageException(ErrorMessage.UNABLE_TO_READ,
+                        new IOException("Malformed room record in " + file.getFileName()));
+            }
             List<String> cells = List.of(Arrays.copyOfRange(fields, FIRST_CELL, fields.length));
+            if ((!fields[2].isEmpty() && !fields[2].matches(Patterns.SYMBOL))
+                    || cells.stream().anyMatch(cell -> !cell.isEmpty() && !cell.matches(Patterns.SYMBOL))) {
+                throw new StorageException(ErrorMessage.UNABLE_TO_READ,
+                        new IOException("Invalid cell value in " + file.getFileName()));
+            }
             return new Room(fields[0], Boolean.parseBoolean(fields[1]), fields[2], cells);
         } catch (IOException e) {
             throw new StorageException(ErrorMessage.UNABLE_TO_READ, e);

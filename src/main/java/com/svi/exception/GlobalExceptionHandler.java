@@ -39,11 +39,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return error(HttpStatus.CONFLICT, e.reason());
     }
 
-    @ExceptionHandler(StorageUnavailableException.class)
-    public ResponseEntity<Object> handleUnavailable(StorageUnavailableException e) {
-        return error(HttpStatus.SERVICE_UNAVAILABLE, e.reason());
-    }
-
     @ExceptionHandler(StorageException.class)
     public ResponseEntity<Object> handleStorage(StorageException e) {
         return error(HttpStatus.SERVICE_UNAVAILABLE, e.reason());
@@ -77,7 +72,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return switch (status.value()) {
             case 404 -> ErrorMessage.NOT_FOUND;
             case 405 -> ErrorMessage.METHOD_NOT_ALLOWED;
-            case 406, 415 -> ErrorMessage.UNSUPPORTED_MEDIA_TYPE;
+            case 406 -> ErrorMessage.NOT_ACCEPTABLE;
+            case 415 -> ErrorMessage.UNSUPPORTED_MEDIA_TYPE;
             default -> ErrorMessage.BAD_REQUEST;
         };
     }

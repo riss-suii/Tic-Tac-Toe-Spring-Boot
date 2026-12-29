@@ -486,8 +486,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -543,8 +543,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -600,8 +600,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -657,8 +657,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -714,8 +714,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -771,8 +771,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -828,8 +828,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -885,8 +885,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -942,8 +942,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -999,8 +999,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1056,8 +1056,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1113,8 +1113,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1170,8 +1170,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1227,8 +1227,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1284,8 +1284,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1341,8 +1341,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1398,8 +1398,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1455,8 +1455,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
@@ -1565,8 +1565,8 @@
                   "    pm.response.to.have.header(\"Content-Type\");",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
                   "});"
                 ]
               }
