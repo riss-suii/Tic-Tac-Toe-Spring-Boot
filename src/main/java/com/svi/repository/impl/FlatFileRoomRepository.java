@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Repository;
 
@@ -23,7 +22,7 @@ public class FlatFileRoomRepository implements RoomRepository {
     private static final int FIRST_CELL = 3;
     private static final int FIELD_COUNT = 12;
 
-    private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
+    private final FileLocks locks = new FileLocks();
     private final Path folder;
 
     public FlatFileRoomRepository(AppProperties properties) {
@@ -33,7 +32,7 @@ public class FlatFileRoomRepository implements RoomRepository {
     @Override
     public Optional<Room> findByKey(String key) {
         Path file = fileFor(key);
-        synchronized (lockFor(file)) {
+        synchronized (locks.forFile(file)) {
             return Files.isRegularFile(file) ? Optional.of(read(file)) : Optional.empty();
         }
     }
@@ -48,7 +47,7 @@ public class FlatFileRoomRepository implements RoomRepository {
                     .filter(file -> file.getFileName().toString().startsWith(PREFIX))
                     .sorted()
                     .map(file -> {
-                        synchronized (lockFor(file)) {
+                        synchronized (locks.forFile(file)) {
                             return read(file);
                         }
                     })
@@ -63,7 +62,7 @@ public class FlatFileRoomRepository implements RoomRepository {
         String line = String.join(",", room.key(), Boolean.toString(room.started()), room.lastTile(),
                 String.join(",", room.cells()));
         Path file = fileFor(room.key());
-        synchronized (lockFor(file)) {
+        synchronized (locks.forFile(file)) {
             try {
                 Files.createDirectories(folder);
                 Files.writeString(file, line);
@@ -76,17 +75,13 @@ public class FlatFileRoomRepository implements RoomRepository {
     @Override
     public boolean delete(String key) {
         Path file = fileFor(key);
-        synchronized (lockFor(file)) {
+        synchronized (locks.forFile(file)) {
             try {
                 return Files.deleteIfExists(file);
             } catch (IOException e) {
                 throw new StorageException(ErrorMessage.UNABLE_TO_DELETE, e);
             }
         }
-    }
-
-    private Object lockFor(Path file) {
-        return locks.computeIfAbsent(file.toString(), name -> new Object());
     }
 
     private Path fileFor(String key) {
