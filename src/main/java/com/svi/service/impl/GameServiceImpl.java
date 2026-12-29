@@ -1,7 +1,6 @@
 package com.svi.service.impl;
 
 import com.svi.constant.ErrorMessage;
-import com.svi.constant.ResponseMessage;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.MoveListResponse;
 import com.svi.dto.response.SaveMoveResponse;
@@ -42,7 +41,7 @@ public class GameServiceImpl implements GameService {
         checkRules(moves, move);
         repository.save(move);
         moves.add(move);
-        return new SaveMoveResponse(statusOf(moves), ResponseMessage.SAVED.text());
+        return mapper.toSaveMoveResponse(statusOf(moves));
     }
 
     @Override
@@ -52,7 +51,7 @@ public class GameServiceImpl implements GameService {
             throw new RecordNotFoundException();
         }
         moves.sort(Comparator.comparing(Move::dateSave));
-        return new MoveListResponse(mapper.toDtos(moves), statusOf(moves), ResponseMessage.FOUND.text());
+        return mapper.toMoveListResponse(mapper.toDtos(moves), statusOf(moves));
     }
 
     private void checkRules(List<Move> moves, Move next) {

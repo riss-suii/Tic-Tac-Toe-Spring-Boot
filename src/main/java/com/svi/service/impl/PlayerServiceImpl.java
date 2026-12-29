@@ -1,6 +1,5 @@
 package com.svi.service.impl;
 
-import com.svi.constant.ResponseMessage;
 import com.svi.dto.response.GameListResponse;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.MoveMapper;
@@ -38,7 +37,7 @@ public class PlayerServiceImpl implements PlayerService {
                 .sorted(Comparator.<String, String>comparing(startDates::get)
                         .thenComparing(Comparator.naturalOrder()))
                 .toList();
-        return new GameListResponse(mapper.toGameIdDtos(ordered), ResponseMessage.FOUND.text());
+        return mapper.toGameListResponse(ordered);
     }
 
     private String startDate(String gameId) {

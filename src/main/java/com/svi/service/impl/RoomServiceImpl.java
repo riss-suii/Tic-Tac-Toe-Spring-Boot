@@ -3,7 +3,6 @@ package com.svi.service.impl;
 import com.svi.constant.ErrorMessage;
 import com.svi.constant.ResponseMessage;
 import com.svi.dto.request.RoomMoveRequest;
-import com.svi.dto.response.MessageResponse;
 import com.svi.dto.response.RoomDto;
 import com.svi.dto.response.RoomListResponse;
 import com.svi.dto.response.RoomResponse;
@@ -50,7 +49,7 @@ public class RoomServiceImpl implements RoomService {
             repository.save(created);
             publishRoom(created);
             publishLobby();
-            return new SeatResponse(id, Symbols.X, ResponseMessage.ROOM_JOINED.text());
+            return mapper.toSeatResponse(id, Symbols.X);
         }
         if (room.started()) {
             throw new GameRuleException(ErrorMessage.ROOM_FULL);
@@ -59,18 +58,18 @@ public class RoomServiceImpl implements RoomService {
         repository.save(started);
         publishRoom(started);
         publishLobby();
-        return new SeatResponse(id, Symbols.O, ResponseMessage.ROOM_JOINED.text());
+        return mapper.toSeatResponse(id, Symbols.O);
     }
 
     @Override
     public RoomListResponse list() {
         List<RoomDto> rooms = repository.findAll().stream().map(this::toDto).toList();
-        return new RoomListResponse(rooms, ResponseMessage.FOUND.text());
+        return mapper.toRoomListResponse(rooms);
     }
 
     @Override
     public RoomResponse get(String key) {
-        return new RoomResponse(toDto(find(key)), ResponseMessage.FOUND.text());
+        return mapper.toRoomResponse(toDto(find(key)), ResponseMessage.FOUND);
     }
 
     @Override
@@ -84,7 +83,7 @@ public class RoomServiceImpl implements RoomService {
         repository.save(updated);
         publishRoom(updated);
         publishLobby();
-        return new RoomResponse(toDto(updated), ResponseMessage.MOVE_ACCEPTED.text());
+        return mapper.toRoomResponse(toDto(updated), ResponseMessage.MOVE_ACCEPTED);
     }
 
     @Override
@@ -93,7 +92,7 @@ public class RoomServiceImpl implements RoomService {
         if (!repository.delete(id)) {
             throw new RecordNotFoundException();
         }
-        broker.convertAndSend(ROOM_TOPIC + id, new MessageResponse(ResponseMessage.ROOM_DELETED.text()));
+        broker.convertAndSend(ROOM_TOPIC + id, mapper.toRoomDeletedResponse());
         publishLobby();
     }
 

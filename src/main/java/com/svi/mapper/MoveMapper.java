@@ -1,8 +1,13 @@
 package com.svi.mapper;
 
+import com.svi.constant.ResponseMessage;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.GameIdDto;
+import com.svi.dto.response.GameListResponse;
 import com.svi.dto.response.MoveDto;
+import com.svi.dto.response.MoveListResponse;
+import com.svi.dto.response.SaveMoveResponse;
+import com.svi.model.GameStatus;
 import com.svi.model.Move;
 import java.util.List;
 import java.util.Locale;
@@ -18,6 +23,18 @@ public class MoveMapper {
                 request.symbol(),
                 request.location(),
                 request.datesave());
+    }
+
+    public SaveMoveResponse toSaveMoveResponse(GameStatus status) {
+        return new SaveMoveResponse(status, ResponseMessage.SAVED.text());
+    }
+
+    public MoveListResponse toMoveListResponse(List<MoveDto> moves, GameStatus status) {
+        return new MoveListResponse(moves, status, ResponseMessage.FOUND.text());
+    }
+
+    public GameListResponse toGameListResponse(List<String> gameIds) {
+        return new GameListResponse(toGameIdDtos(gameIds), ResponseMessage.FOUND.text());
     }
 
     public List<MoveDto> toDtos(List<Move> moves) {
