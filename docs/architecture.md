@@ -25,7 +25,7 @@ controller -> service (interface + impl) -> repository (interface + impl) -> fla
 | `config` | `AppProperties` (file path, CORS origins from `application.properties`), CORS, STOMP broker, actuator health indicator. | `@Configuration`, `@Component` |
 | `exception` | `DomainException` hierarchy (knows nothing about HTTP) and the one `@RestControllerAdvice`. | `@RestControllerAdvice` |
 | `validation` | `Patterns`, `Limits`, and the custom `@ValidDateTime` constraint. | — |
-| `aspect` | `LoggingAspect`: `@Around` logging (entry, duration, failures) over all service implementations. | `@Aspect`, `@Component` |
+| `aspect` | `LoggingAspect`: `@Around` logging (method, duration, failures — no request data) and per-method timers (`service.calls`) over all service implementations; metrics exposed at `/actuator/prometheus`. | `@Aspect`, `@Component` |
 | `constant` | `ErrorMessage`, `ResponseMessage` enums — the single home of message texts. | — |
 
 Dependencies are constructor-injected everywhere; there is no field
@@ -49,7 +49,9 @@ Example — save a move (`POST /api/v1/games/save`):
 
 Errors from any layer (`RecordNotFoundException`, `GameRuleException`,
 storage failures, validation failures, Spring's own 404/405/415) are turned
-into the consistent `{"msg": "..."}` shape by `GlobalExceptionHandler`:
+into the consistent `{"msg": "...", "code": "..."}` shape by
+`GlobalExceptionHandler` (stable codes from the `ErrorMessage` enum, e.g.
+`GEN-400`, `REC-404`, `GAME-CELL-TAKEN`):
 400 invalid input, 404 not found, 409 game rule, 503 storage unavailable,
 500 unexpected.
 
