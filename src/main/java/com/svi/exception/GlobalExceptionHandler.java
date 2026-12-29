@@ -53,16 +53,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object body, HttpHeaders headers,
                                                              HttpStatusCode status, WebRequest request) {
+        ErrorMessage message = messageFor(status);
         return ResponseEntity.status(status)
                 .headers(headers)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(new MessageResponse(messageFor(status).text()));
+                .body(new MessageResponse(message.text(), message.code()));
     }
 
     private static ResponseEntity<Object> error(HttpStatus status, ErrorMessage message) {
         return ResponseEntity.status(status)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(new MessageResponse(message.text()));
+                .body(new MessageResponse(message.text(), message.code()));
     }
 
     private static ErrorMessage messageFor(HttpStatusCode status) {

@@ -30,6 +30,6 @@ public class RoomMapper {
     }
 
     public MessageResponse toRoomDeletedResponse() {
-        return new MessageResponse(ResponseMessage.ROOM_DELETED.text());
+        return new MessageResponse(ResponseMessage.ROOM_DELETED.text(), ResponseMessage.ROOM_DELETED.name());
     }
 }
