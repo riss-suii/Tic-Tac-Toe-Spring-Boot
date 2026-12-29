@@ -5,8 +5,11 @@ import com.svi.dto.response.RoomListResponse;
 import com.svi.dto.response.RoomResponse;
 import com.svi.dto.response.SeatResponse;
 import com.svi.service.RoomService;
+import com.svi.validation.Limits;
 import com.svi.validation.Patterns;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,8 +34,9 @@ public class RoomController {
     }
 
     @GetMapping
-    public RoomListResponse list() {
-        return service.list();
+    public RoomListResponse list(@RequestParam(defaultValue = "0") @Min(0) @Max(Limits.MAX_PAGE) int page,
+                                 @RequestParam(defaultValue = "20") @Min(1) @Max(Limits.MAX_PAGE_SIZE) int size) {
+        return service.list(page, size);
     }
 
     @GetMapping("/{key}")

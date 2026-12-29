@@ -8,7 +8,7 @@ import com.svi.dto.response.SeatResponse;
 public interface RoomService {
     SeatResponse join(String key);
 
-    RoomListResponse list();
+    RoomListResponse list(int page, int size);
 
     RoomResponse get(String key);
 

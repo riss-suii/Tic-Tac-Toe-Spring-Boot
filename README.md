@@ -32,6 +32,9 @@ STOMP topics) are in [docs/architecture.md](docs/architecture.md).
 | POST | /signals/rematch/{key}, /signals/leave/{key} | 200 |
 | GET | /signals/{key}?round=n | 200 |
 
+List endpoints (`GET /games/{gameid}`, `GET /players/{playerid}/games`, `GET /rooms`) accept
+`?page=0&size=20` (size max 100) and include `page`, `size` and `total` in the response.
+
 Errors are `{"msg": "..."}`: 400 invalid input, 404 not found, 405, 415, 409 game rule
 (taken cell, wrong turn, game over, room full, not started), 500, 503.
 

@@ -16,6 +16,7 @@ import com.svi.model.Symbols;
 import com.svi.repository.RoomRepository;
 import com.svi.service.BoardRules;
 import com.svi.service.GameKeys;
+import com.svi.service.Page;
 import com.svi.service.RoomService;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,9 +63,9 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public RoomListResponse list() {
-        List<RoomDto> rooms = repository.findAll().stream().map(this::toDto).toList();
-        return mapper.toRoomListResponse(rooms);
+    public RoomListResponse list(int page, int size) {
+        List<RoomDto> rooms = allRoomDtos();
+        return mapper.toRoomListResponse(Page.slice(rooms, page, size), page, size, rooms.size());
     }
 
     @Override
@@ -123,7 +124,12 @@ public class RoomServiceImpl implements RoomService {
         broker.convertAndSend(ROOM_TOPIC + room.key(), toDto(room));
     }
 
+    private List<RoomDto> allRoomDtos() {
+        return repository.findAll().stream().map(this::toDto).toList();
+    }
+
     private void publishLobby() {
-        broker.convertAndSend(LOBBY_TOPIC, list());
+        List<RoomDto> rooms = allRoomDtos();
+        broker.convertAndSend(LOBBY_TOPIC, mapper.toRoomListResponse(rooms, 0, rooms.size(), rooms.size()));
     }
 }

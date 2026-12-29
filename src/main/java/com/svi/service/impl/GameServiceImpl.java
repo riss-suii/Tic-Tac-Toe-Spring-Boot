@@ -13,6 +13,7 @@ import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
 import com.svi.service.BoardRules;
 import com.svi.service.GameService;
+import com.svi.service.Page;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -45,13 +46,14 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public MoveListResponse getMoves(String gameId) {
+    public MoveListResponse getMoves(String gameId, int page, int size) {
         List<Move> moves = new ArrayList<>(repository.findByGame(gameId.toLowerCase(Locale.ROOT)));
         if (moves.isEmpty()) {
             throw new RecordNotFoundException();
         }
         moves.sort(Comparator.comparing(Move::dateSave));
-        return mapper.toMoveListResponse(mapper.toDtos(moves), statusOf(moves));
+        List<Move> sliced = Page.slice(moves, page, size);
+        return mapper.toMoveListResponse(mapper.toDtos(sliced), statusOf(moves), page, size, moves.size());
     }
 
     private void checkRules(List<Move> moves, Move next) {

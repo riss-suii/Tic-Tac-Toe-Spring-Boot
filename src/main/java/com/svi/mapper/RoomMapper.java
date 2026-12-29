@@ -25,8 +25,8 @@ public class RoomMapper {
         return new RoomResponse(room, message.text());
     }
 
-    public RoomListResponse toRoomListResponse(List<RoomDto> rooms) {
-        return new RoomListResponse(rooms, ResponseMessage.FOUND.text());
+    public RoomListResponse toRoomListResponse(List<RoomDto> rooms, int page, int size, long total) {
+        return new RoomListResponse(rooms, ResponseMessage.FOUND.text(), page, size, total);
     }
 
     public MessageResponse toRoomDeletedResponse() {

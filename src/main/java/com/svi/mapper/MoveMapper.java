@@ -29,12 +29,12 @@ public class MoveMapper {
         return new SaveMoveResponse(status, ResponseMessage.SAVED.text());
     }
 
-    public MoveListResponse toMoveListResponse(List<MoveDto> moves, GameStatus status) {
-        return new MoveListResponse(moves, status, ResponseMessage.FOUND.text());
+    public MoveListResponse toMoveListResponse(List<MoveDto> moves, GameStatus status, int page, int size, long total) {
+        return new MoveListResponse(moves, status, ResponseMessage.FOUND.text(), page, size, total);
     }
 
-    public GameListResponse toGameListResponse(List<String> gameIds) {
-        return new GameListResponse(toGameIdDtos(gameIds), ResponseMessage.FOUND.text());
+    public GameListResponse toGameListResponse(List<String> gameIds, int page, int size, long total) {
+        return new GameListResponse(toGameIdDtos(gameIds), ResponseMessage.FOUND.text(), page, size, total);
     }
 
     public List<MoveDto> toDtos(List<Move> moves) {

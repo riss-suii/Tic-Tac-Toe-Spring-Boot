@@ -5,6 +5,7 @@ import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.MoveMapper;
 import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
+import com.svi.service.Page;
 import com.svi.service.PlayerService;
 import java.util.Comparator;
 import java.util.List;
@@ -25,7 +26,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public GameListResponse getGames(String playerId) {
+    public GameListResponse getGames(String playerId, int page, int size) {
         List<String> gameIds = repository.findGameIdsByPlayer(playerId.toLowerCase(Locale.ROOT));
         if (gameIds.isEmpty()) {
             throw new RecordNotFoundException();
@@ -37,7 +38,7 @@ public class PlayerServiceImpl implements PlayerService {
                 .sorted(Comparator.<String, String>comparing(startDates::get)
                         .thenComparing(Comparator.naturalOrder()))
                 .toList();
-        return mapper.toGameListResponse(ordered);
+        return mapper.toGameListResponse(Page.slice(ordered, page, size), page, size, ordered.size());
     }
 
     private String startDate(String gameId) {
