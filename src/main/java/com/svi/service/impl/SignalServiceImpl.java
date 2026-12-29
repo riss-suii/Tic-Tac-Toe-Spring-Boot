@@ -7,6 +7,7 @@ import com.svi.mapper.SignalMapper;
 import com.svi.model.SignalState;
 import com.svi.repository.SignalRepository;
 import com.svi.service.GameKeys;
+import com.svi.service.KeyedLocks;
 import com.svi.service.SignalService;
 import java.time.Duration;
 import java.util.Locale;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 public class SignalServiceImpl implements SignalService {
     private static final long SIGNAL_TTL_MS = Duration.ofMinutes(10).toMillis();
 
+    private final KeyedLocks locks = new KeyedLocks();
     private final SignalRepository repository;
     private final SignalMapper mapper;
 
@@ -28,18 +30,24 @@ public class SignalServiceImpl implements SignalService {
     }
 
     @Override
-    public synchronized SignalResponse rematch(String key, SignalRequest request) {
-        return addSignal(key, request, SignalState::rematch);
+    public SignalResponse rematch(String key, SignalRequest request) {
+        synchronized (locks.lockFor(GameKeys.roundId(key, request.round()))) {
+            return addSignal(key, request, SignalState::rematch);
+        }
     }
 
     @Override
-    public synchronized SignalResponse leave(String key, SignalRequest request) {
-        return addSignal(key, request, SignalState::leave);
+    public SignalResponse leave(String key, SignalRequest request) {
+        synchronized (locks.lockFor(GameKeys.roundId(key, request.round()))) {
+            return addSignal(key, request, SignalState::leave);
+        }
     }
 
     @Override
-    public synchronized SignalResponse signals(String key, int round) {
-        return mapper.toResponse(GameKeys.normalise(key), round, current(key, round), ResponseMessage.SIGNALS_FOUND);
+    public SignalResponse signals(String key, int round) {
+        synchronized (locks.lockFor(GameKeys.roundId(key, round))) {
+            return mapper.toResponse(GameKeys.normalise(key), round, current(key, round), ResponseMessage.SIGNALS_FOUND);
+        }
     }
 
     private SignalState current(String key, int round) {

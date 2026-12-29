@@ -16,6 +16,7 @@ import com.svi.model.Symbols;
 import com.svi.repository.RoomRepository;
 import com.svi.service.BoardRules;
 import com.svi.service.GameKeys;
+import com.svi.service.KeyedLocks;
 import com.svi.service.Page;
 import com.svi.service.RoomService;
 import java.util.ArrayList;
@@ -28,6 +29,8 @@ public class RoomServiceImpl implements RoomService {
     private static final String LOBBY_TOPIC = "/topic/rooms";
     private static final String ROOM_TOPIC = "/topic/rooms/";
 
+    private final KeyedLocks locks = new KeyedLocks();
+    private final Object lobbyLock = new Object();
     private final RoomRepository repository;
     private final RoomMapper mapper;
     private final BoardRules rules;
@@ -42,24 +45,26 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public synchronized SeatResponse join(String key) {
+    public SeatResponse join(String key) {
         String id = GameKeys.normalise(key);
-        Room room = repository.findByKey(id).orElse(null);
-        if (room == null) {
-            Room created = new Room(id, false, "", rules.emptyCells());
-            repository.save(created);
-            publishRoom(created);
+        synchronized (locks.lockFor(id)) {
+            Room room = repository.findByKey(id).orElse(null);
+            if (room == null) {
+                Room created = new Room(id, false, "", rules.emptyCells());
+                repository.save(created);
+                publishRoom(created);
+                publishLobby();
+                return mapper.toSeatResponse(id, Symbols.X);
+            }
+            if (room.started()) {
+                throw new GameRuleException(ErrorMessage.ROOM_FULL);
+            }
+            Room started = new Room(id, true, room.lastTile(), room.cells());
+            repository.save(started);
+            publishRoom(started);
             publishLobby();
-            return mapper.toSeatResponse(id, Symbols.X);
+            return mapper.toSeatResponse(id, Symbols.O);
         }
-        if (room.started()) {
-            throw new GameRuleException(ErrorMessage.ROOM_FULL);
-        }
-        Room started = new Room(id, true, room.lastTile(), room.cells());
-        repository.save(started);
-        publishRoom(started);
-        publishLobby();
-        return mapper.toSeatResponse(id, Symbols.O);
     }
 
     @Override
@@ -74,27 +79,31 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public synchronized RoomResponse move(String key, RoomMoveRequest request) {
-        Room room = find(key);
-        int index = rules.indexOf(request.row(), request.column());
-        checkRules(room, index, request.tile());
-        List<String> cells = new ArrayList<>(room.cells());
-        cells.set(index, request.tile());
-        Room updated = new Room(room.key(), true, request.tile(), List.copyOf(cells));
-        repository.save(updated);
-        publishRoom(updated);
-        publishLobby();
-        return mapper.toRoomResponse(toDto(updated), ResponseMessage.MOVE_ACCEPTED);
+    public RoomResponse move(String key, RoomMoveRequest request) {
+        synchronized (locks.lockFor(GameKeys.normalise(key))) {
+            Room room = find(key);
+            int index = rules.indexOf(request.row(), request.column());
+            checkRules(room, index, request.tile());
+            List<String> cells = new ArrayList<>(room.cells());
+            cells.set(index, request.tile());
+            Room updated = new Room(room.key(), true, request.tile(), List.copyOf(cells));
+            repository.save(updated);
+            publishRoom(updated);
+            publishLobby();
+            return mapper.toRoomResponse(toDto(updated), ResponseMessage.MOVE_ACCEPTED);
+        }
     }
 
     @Override
-    public synchronized void delete(String key) {
+    public void delete(String key) {
         String id = GameKeys.normalise(key);
-        if (!repository.delete(id)) {
-            throw new RecordNotFoundException();
+        synchronized (locks.lockFor(id)) {
+            if (!repository.delete(id)) {
+                throw new RecordNotFoundException();
+            }
+            broker.convertAndSend(ROOM_TOPIC + id, mapper.toRoomDeletedResponse());
+            publishLobby();
         }
-        broker.convertAndSend(ROOM_TOPIC + id, mapper.toRoomDeletedResponse());
-        publishLobby();
     }
 
     private void checkRules(Room room, int index, String tile) {
@@ -129,7 +138,9 @@ public class RoomServiceImpl implements RoomService {
     }
 
     private void publishLobby() {
-        List<RoomDto> rooms = allRoomDtos();
-        broker.convertAndSend(LOBBY_TOPIC, mapper.toRoomListResponse(rooms, 0, rooms.size(), rooms.size()));
+        synchronized (lobbyLock) {
+            List<RoomDto> rooms = allRoomDtos();
+            broker.convertAndSend(LOBBY_TOPIC, mapper.toRoomListResponse(rooms, 0, rooms.size(), rooms.size()));
+        }
     }
 }

@@ -80,9 +80,12 @@ into the consistent `{"msg": "..."}` shape by `GlobalExceptionHandler`:
   service layer expires them: waiting dice rolls and signals after
   10 minutes, a completed dice "GO" after 1 minute.
 - Flat-file repositories lock **per file** (one lock object per path in a
-  `ConcurrentHashMap`), so different games/rooms never block each other;
-  the in-memory store is a plain `ConcurrentHashMap`. Services additionally
-  keep method-level synchronization for their check-then-act rule guards.
+  `ConcurrentHashMap`, shared via `FileLocks`), so different games/rooms
+  never block each other; the in-memory store is a plain
+  `ConcurrentHashMap`. Services guard their check-then-act rule sequences
+  with per-key locks (`service.KeyedLocks`, one lock per game, room or
+  round); lobby snapshots are serialized separately so STOMP lobby
+  messages stay in order.
 - List endpoints are paginated: `?page=0&size=20` (size max 100), with
   `page`/`size`/`total` in the response. Slicing is shared via
   `service.Page`; the lobby STOMP payload always carries all rooms.

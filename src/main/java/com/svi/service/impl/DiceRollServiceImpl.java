@@ -8,6 +8,7 @@ import com.svi.model.Symbols;
 import com.svi.repository.RollRepository;
 import com.svi.service.DiceRollService;
 import com.svi.service.GameKeys;
+import com.svi.service.KeyedLocks;
 import java.time.Duration;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ public class DiceRollServiceImpl implements DiceRollService {
     private static final long GO_HOLD_MS = Duration.ofMinutes(1).toMillis();
     private static final long NOT_SET = 0L;
 
+    private final KeyedLocks locks = new KeyedLocks();
     private final RollRepository repository;
     private final DiceRollMapper mapper;
 
@@ -27,20 +29,22 @@ public class DiceRollServiceImpl implements DiceRollService {
     }
 
     @Override
-    public synchronized DiceRollResponse roll(DiceRollRequest request) {
-        long now = System.currentTimeMillis();
-        repository.deleteIf(state -> isExpired(state, now));
+    public DiceRollResponse roll(DiceRollRequest request) {
         String key = GameKeys.normalise(request.key());
         String id = GameKeys.roundId(key, request.round());
-        RollState old = repository.findById(id).orElse(new RollState(false, false, NOT_SET, now));
-        boolean xReady = old.xReady() || Symbols.X.equals(request.tile());
-        boolean oReady = old.oReady() || Symbols.O.equals(request.tile());
-        boolean go = xReady && oReady;
-        long startAt = go && old.startAtMillis() == NOT_SET ? now + GRACE_MS : old.startAtMillis();
-        RollState saved = new RollState(xReady, oReady, startAt, now);
-        repository.save(id, saved);
-        long delayMs = go ? Math.max(0, startAt - now) : 0;
-        return mapper.toResponse(key, request.tile(), request.round(), saved, delayMs);
+        synchronized (locks.lockFor(id)) {
+            long now = System.currentTimeMillis();
+            repository.deleteIf(state -> isExpired(state, now));
+            RollState old = repository.findById(id).orElse(new RollState(false, false, NOT_SET, now));
+            boolean xReady = old.xReady() || Symbols.X.equals(request.tile());
+            boolean oReady = old.oReady() || Symbols.O.equals(request.tile());
+            boolean go = xReady && oReady;
+            long startAt = go && old.startAtMillis() == NOT_SET ? now + GRACE_MS : old.startAtMillis();
+            RollState saved = new RollState(xReady, oReady, startAt, now);
+            repository.save(id, saved);
+            long delayMs = go ? Math.max(0, startAt - now) : 0;
+            return mapper.toResponse(key, request.tile(), request.round(), saved, delayMs);
+        }
     }
 
     private static boolean isExpired(RollState state, long now) {

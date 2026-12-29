@@ -13,6 +13,7 @@ import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
 import com.svi.service.BoardRules;
 import com.svi.service.GameService;
+import com.svi.service.KeyedLocks;
 import com.svi.service.Page;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class GameServiceImpl implements GameService {
+    private final KeyedLocks locks = new KeyedLocks();
     private final MoveRepository repository;
     private final MoveMapper mapper;
     private final BoardRules rules;
@@ -33,16 +35,18 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public synchronized SaveMoveResponse saveMove(SaveMoveRequest request) {
+    public SaveMoveResponse saveMove(SaveMoveRequest request) {
         Move move = mapper.toModel(request);
         if (move.gameId().equals(move.playerId())) {
             throw new InvalidRequestException();
         }
-        List<Move> moves = new ArrayList<>(repository.findByGame(move.gameId()));
-        checkRules(moves, move);
-        repository.save(move);
-        moves.add(move);
-        return mapper.toSaveMoveResponse(statusOf(moves));
+        synchronized (locks.lockFor(move.gameId())) {
+            List<Move> moves = new ArrayList<>(repository.findByGame(move.gameId()));
+            checkRules(moves, move);
+            repository.save(move);
+            moves.add(move);
+            return mapper.toSaveMoveResponse(statusOf(moves));
+        }
     }
 
     @Override
