@@ -25,6 +25,7 @@ controller -> service (interface + impl) -> repository (interface + impl) -> fla
 | `config` | `AppProperties` (file path, CORS origins from `application.properties`), CORS, STOMP broker, actuator health indicator. | `@Configuration`, `@Component` |
 | `exception` | `DomainException` hierarchy (knows nothing about HTTP) and the one `@RestControllerAdvice`. | `@RestControllerAdvice` |
 | `validation` | `Patterns`, `Limits`, and the custom `@ValidDateTime` constraint. | — |
+| `aspect` | `LoggingAspect`: `@Around` logging (entry, duration, failures) over all service implementations. | `@Aspect`, `@Component` |
 | `constant` | `ErrorMessage`, `ResponseMessage` enums — the single home of message texts. | — |
 
 Dependencies are constructor-injected everywhere; there is no field
@@ -78,6 +79,13 @@ into the consistent `{"msg": "..."}` shape by `GlobalExceptionHandler`:
   stay in memory (`InMemoryStore`, shared by both repositories). The
   service layer expires them: waiting dice rolls and signals after
   10 minutes, a completed dice "GO" after 1 minute.
+- Flat-file repositories lock **per file** (one lock object per path in a
+  `ConcurrentHashMap`), so different games/rooms never block each other;
+  the in-memory store is a plain `ConcurrentHashMap`. Services additionally
+  keep method-level synchronization for their check-then-act rule guards.
+- List endpoints are paginated: `?page=0&size=20` (size max 100), with
+  `page`/`size`/`total` in the response. Slicing is shared via
+  `service.Page`; the lobby STOMP payload always carries all rooms.
 - Repository contracts worth knowing:
   - `MoveRepository.findByGame` returns moves in the order they were saved.
   - `RoomRepository.delete` returns `false` when there was nothing to
