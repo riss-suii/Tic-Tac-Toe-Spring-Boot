@@ -1,6 +1,5 @@
 package com.svi.aspect;
 
-import java.util.Arrays;
 import java.util.Locale;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -17,7 +16,7 @@ public class LoggingAspect {
     @Around("execution(public * com.svi.service.impl..*.*(..))")
     public Object logServiceCall(ProceedingJoinPoint joinPoint) throws Throwable {
         String call = joinPoint.getSignature().toShortString();
-        LOG.debug("{} called with {}", call, Arrays.toString(joinPoint.getArgs()));
+        LOG.debug("{} started", call);
         long start = System.nanoTime();
         try {
             Object result = joinPoint.proceed();

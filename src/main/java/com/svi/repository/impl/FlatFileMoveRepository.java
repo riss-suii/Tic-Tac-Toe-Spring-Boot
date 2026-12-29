@@ -82,7 +82,7 @@ public class FlatFileMoveRepository implements MoveRepository {
     private Move parse(String line) {
         String[] fields = line.split(",", -1);
         if (fields.length != FIELD_COUNT || !fields[3].matches(Patterns.SYMBOL) || !fields[4].matches("[0-8]")) {
-            LOG.warn("Skipping invalid move record: {}", line);
+            LOG.warn("Skipping invalid move record");
             return null;
         }
         return new Move(fields[0], fields[1], fields[2], fields[3], Integer.parseInt(fields[4]), fields[5]);
