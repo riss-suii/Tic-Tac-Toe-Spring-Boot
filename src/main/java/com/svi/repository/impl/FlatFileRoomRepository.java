@@ -27,7 +27,7 @@ public class FlatFileRoomRepository implements RoomRepository {
     private final Path folder;
 
     public FlatFileRoomRepository(AppProperties properties) {
-        this.folder = properties.recordsPath();
+        this.folder = properties.recordsPath().resolve("rooms");
     }
 
     @Override
