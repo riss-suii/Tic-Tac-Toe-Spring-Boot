@@ -25,17 +25,19 @@ public class FlatFileMoveRepository implements MoveRepository {
     private static final String SUFFIX = ".txt";
     private static final int FIELD_COUNT = 6;
 
-    private final Path folder;
+    private final Path gamesFolder;
+    private final Path playersFolder;
 
     public FlatFileMoveRepository(AppProperties properties) {
-        this.folder = properties.recordsPath();
+        this.gamesFolder = properties.recordsPath().resolve("games");
+        this.playersFolder = properties.recordsPath().resolve("players");
     }
 
     @Override
     public boolean isAvailable() {
         try {
-            Files.createDirectories(folder);
-            Files.delete(Files.createTempFile(folder, "health", ".tmp"));
+            Files.createDirectories(gamesFolder);
+            Files.delete(Files.createTempFile(gamesFolder, "health", ".tmp"));
             return true;
         } catch (IOException e) {
             return false;
@@ -46,15 +48,15 @@ public class FlatFileMoveRepository implements MoveRepository {
     public synchronized void save(Move move) {
         String record = String.join(",", move.gameId(), move.playerId(), move.playerName(), move.symbol(),
                 Integer.toString(move.location()), move.dateSave());
-        append(move.gameId(), record);
+        append(gameFile(move.gameId()), record);
         if (!findGameIdsByPlayer(move.playerId()).contains(move.gameId())) {
-            append(move.playerId(), move.gameId());
+            append(playerFile(move.playerId()), move.gameId());
         }
     }
 
     @Override
     public synchronized List<Move> findByGame(String gameId) {
-        return readLines(gameId).stream()
+        return readLines(gameFile(gameId)).stream()
                 .map(this::parse)
                 .filter(Objects::nonNull)
                 .toList();
@@ -62,7 +64,7 @@ public class FlatFileMoveRepository implements MoveRepository {
 
     @Override
     public synchronized List<String> findGameIdsByPlayer(String playerId) {
-        return readLines(playerId).stream()
+        return readLines(playerFile(playerId)).stream()
                 .filter(line -> line.matches(Patterns.UUID))
                 .map(line -> line.toLowerCase(Locale.ROOT))
                 .toList();
@@ -77,21 +79,28 @@ public class FlatFileMoveRepository implements MoveRepository {
         return new Move(fields[0], fields[1], fields[2], fields[3], Integer.parseInt(fields[4]), fields[5]);
     }
 
-    private Path fileFor(String id) {
+    private Path gameFile(String gameId) {
+        return fileIn(gamesFolder, gameId);
+    }
+
+    private Path playerFile(String playerId) {
+        return fileIn(playersFolder, playerId);
+    }
+
+    private Path fileIn(Path folder, String id) {
         return folder.resolve(id.toLowerCase(Locale.ROOT) + SUFFIX);
     }
 
-    private void append(String id, String line) {
+    private void append(Path file, String line) {
         try {
-            Files.createDirectories(folder);
-            Files.writeString(fileFor(id), line + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, line + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
             throw new StorageException(ErrorMessage.UNABLE_TO_SAVE, e);
         }
     }
 
-    private List<String> readLines(String id) {
-        Path file = fileFor(id);
+    private List<String> readLines(Path file) {
         if (!Files.isRegularFile(file)) {
             return List.of();
         }
