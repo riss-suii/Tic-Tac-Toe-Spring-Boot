@@ -23,7 +23,7 @@ public class FlatFileRoomRepository implements RoomRepository {
     private final Path folder;
 
     public FlatFileRoomRepository(AppProperties properties) {
-        this.folder = properties.recordsPath().resolve("rooms");
+        this.folder = properties.recordsPath();
     }
 
     @Override
@@ -38,7 +38,8 @@ public class FlatFileRoomRepository implements RoomRepository {
             return List.of();
         }
         try (Stream<Path> files = Files.list(folder)) {
-            return files.filter(file -> file.getFileName().toString().startsWith(PREFIX))
+            return files.filter(Files::isRegularFile)
+                    .filter(file -> file.getFileName().toString().startsWith(PREFIX))
                     .sorted()
                     .map(this::read)
                     .toList();

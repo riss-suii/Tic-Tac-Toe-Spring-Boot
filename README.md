@@ -44,7 +44,7 @@ row or a full board.
 
 - `records/<gameid>.txt`: `gameid,playerid,playerName,symbol,location,datesave`
 - `records/<playerid>.txt`: one game id per line
-- `records/rooms/room-<KEY>.txt`: `key,started,lastTile,cell0..cell8`
+- `records/room-<KEY>.txt`: `key,started,lastTile,cell0..cell8`
 
 Rooms survive a restart until reset or deleted. Dice and signal syncs are short-lived and stay in memory.
 
