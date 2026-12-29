@@ -14,6 +14,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +26,7 @@ public class FlatFileMoveRepository implements MoveRepository {
     private static final String SUFFIX = ".txt";
     private static final int FIELD_COUNT = 6;
 
+    private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
     private final Path gamesFolder;
     private final Path playersFolder;
 
@@ -45,29 +47,41 @@ public class FlatFileMoveRepository implements MoveRepository {
     }
 
     @Override
-    public synchronized void save(Move move) {
+    public void save(Move move) {
         String record = String.join(",", move.gameId(), move.playerId(), move.playerName(), move.symbol(),
                 Integer.toString(move.location()), move.dateSave());
-        append(gameFile(move.gameId()), record);
-        if (!findGameIdsByPlayer(move.playerId()).contains(move.gameId())) {
-            append(playerFile(move.playerId()), move.gameId());
+        synchronized (lockFor(gameFile(move.gameId()))) {
+            append(gameFile(move.gameId()), record);
+            synchronized (lockFor(playerFile(move.playerId()))) {
+                if (!findGameIdsByPlayer(move.playerId()).contains(move.gameId())) {
+                    append(playerFile(move.playerId()), move.gameId());
+                }
+            }
         }
     }
 
     @Override
-    public synchronized List<Move> findByGame(String gameId) {
-        return readLines(gameFile(gameId)).stream()
-                .map(this::parse)
-                .filter(Objects::nonNull)
-                .toList();
+    public List<Move> findByGame(String gameId) {
+        synchronized (lockFor(gameFile(gameId))) {
+            return readLines(gameFile(gameId)).stream()
+                    .map(this::parse)
+                    .filter(Objects::nonNull)
+                    .toList();
+        }
     }
 
     @Override
-    public synchronized List<String> findGameIdsByPlayer(String playerId) {
-        return readLines(playerFile(playerId)).stream()
-                .filter(line -> line.matches(Patterns.UUID))
-                .map(line -> line.toLowerCase(Locale.ROOT))
-                .toList();
+    public List<String> findGameIdsByPlayer(String playerId) {
+        synchronized (lockFor(playerFile(playerId))) {
+            return readLines(playerFile(playerId)).stream()
+                    .filter(line -> line.matches(Patterns.UUID))
+                    .map(line -> line.toLowerCase(Locale.ROOT))
+                    .toList();
+        }
+    }
+
+    private Object lockFor(Path file) {
+        return locks.computeIfAbsent(file.toString(), key -> new Object());
     }
 
     private Move parse(String line) {

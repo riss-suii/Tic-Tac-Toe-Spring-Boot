@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Repository;
 
@@ -20,6 +21,7 @@ public class FlatFileRoomRepository implements RoomRepository {
     private static final String SUFFIX = ".txt";
     private static final int FIRST_CELL = 3;
 
+    private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
     private final Path folder;
 
     public FlatFileRoomRepository(AppProperties properties) {
@@ -27,13 +29,15 @@ public class FlatFileRoomRepository implements RoomRepository {
     }
 
     @Override
-    public synchronized Optional<Room> findByKey(String key) {
+    public Optional<Room> findByKey(String key) {
         Path file = fileFor(key);
-        return Files.isRegularFile(file) ? Optional.of(read(file)) : Optional.empty();
+        synchronized (lockFor(file)) {
+            return Files.isRegularFile(file) ? Optional.of(read(file)) : Optional.empty();
+        }
     }
 
     @Override
-    public synchronized List<Room> findAll() {
+    public List<Room> findAll() {
         if (!Files.isDirectory(folder)) {
             return List.of();
         }
@@ -41,7 +45,11 @@ public class FlatFileRoomRepository implements RoomRepository {
             return files.filter(Files::isRegularFile)
                     .filter(file -> file.getFileName().toString().startsWith(PREFIX))
                     .sorted()
-                    .map(this::read)
+                    .map(file -> {
+                        synchronized (lockFor(file)) {
+                            return read(file);
+                        }
+                    })
                     .toList();
         } catch (IOException e) {
             throw new StorageException(ErrorMessage.UNABLE_TO_READ, e);
@@ -49,24 +57,34 @@ public class FlatFileRoomRepository implements RoomRepository {
     }
 
     @Override
-    public synchronized void save(Room room) {
+    public void save(Room room) {
         String line = String.join(",", room.key(), Boolean.toString(room.started()), room.lastTile(),
                 String.join(",", room.cells()));
-        try {
-            Files.createDirectories(folder);
-            Files.writeString(fileFor(room.key()), line);
-        } catch (IOException e) {
-            throw new StorageException(ErrorMessage.UNABLE_TO_SAVE, e);
+        Path file = fileFor(room.key());
+        synchronized (lockFor(file)) {
+            try {
+                Files.createDirectories(folder);
+                Files.writeString(file, line);
+            } catch (IOException e) {
+                throw new StorageException(ErrorMessage.UNABLE_TO_SAVE, e);
+            }
         }
     }
 
     @Override
-    public synchronized boolean delete(String key) {
-        try {
-            return Files.deleteIfExists(fileFor(key));
-        } catch (IOException e) {
-            throw new StorageException(ErrorMessage.UNABLE_TO_SAVE, e);
+    public boolean delete(String key) {
+        Path file = fileFor(key);
+        synchronized (lockFor(file)) {
+            try {
+                return Files.deleteIfExists(file);
+            } catch (IOException e) {
+                throw new StorageException(ErrorMessage.UNABLE_TO_SAVE, e);
+            }
         }
+    }
+
+    private Object lockFor(Path file) {
+        return locks.computeIfAbsent(file.toString(), name -> new Object());
     }
 
     private Path fileFor(String key) {
