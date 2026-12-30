@@ -1,6 +1,6 @@
 package com.svi.service.impl;
 
-import com.svi.dto.response.GameListResponse;
+import com.svi.dto.response.game.GameListResponse;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.MoveMapper;
 import com.svi.model.Move;

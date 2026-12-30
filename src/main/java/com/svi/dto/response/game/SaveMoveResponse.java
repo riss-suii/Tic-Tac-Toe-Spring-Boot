@@ -1,4 +1,4 @@
-package com.svi.dto.response;
+package com.svi.dto.response.game;
 
 import com.svi.enums.GameStatus;
 

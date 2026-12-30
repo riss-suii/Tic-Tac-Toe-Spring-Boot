@@ -2,8 +2,8 @@ package com.svi.service.impl;
 
 import com.svi.enums.ErrorMessage;
 import com.svi.dto.request.SaveMoveRequest;
-import com.svi.dto.response.MoveListResponse;
-import com.svi.dto.response.SaveMoveResponse;
+import com.svi.dto.response.game.MoveListResponse;
+import com.svi.dto.response.game.SaveMoveResponse;
 import com.svi.exception.GameRuleException;
 import com.svi.exception.InvalidRequestException;
 import com.svi.exception.RecordNotFoundException;

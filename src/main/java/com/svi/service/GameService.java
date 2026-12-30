@@ -1,8 +1,8 @@
 package com.svi.service;
 
 import com.svi.dto.request.SaveMoveRequest;
-import com.svi.dto.response.MoveListResponse;
-import com.svi.dto.response.SaveMoveResponse;
+import com.svi.dto.response.game.MoveListResponse;
+import com.svi.dto.response.game.SaveMoveResponse;
 import java.util.UUID;
 
 public interface GameService {

@@ -1,7 +1,7 @@
 package com.svi.mapper;
 
 import com.svi.enums.ResponseMessage;
-import com.svi.dto.response.SignalResponse;
+import com.svi.dto.response.signal.SignalResponse;
 import com.svi.model.SignalState;
 import java.util.List;
 import org.springframework.stereotype.Component;

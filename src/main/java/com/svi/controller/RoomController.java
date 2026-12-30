@@ -1,9 +1,9 @@
 package com.svi.controller;
 
 import com.svi.dto.request.RoomMoveRequest;
-import com.svi.dto.response.RoomListResponse;
-import com.svi.dto.response.RoomResponse;
-import com.svi.dto.response.SeatResponse;
+import com.svi.dto.response.room.RoomListResponse;
+import com.svi.dto.response.room.RoomResponse;
+import com.svi.dto.response.room.SeatResponse;
 import com.svi.service.RoomService;
 import com.svi.validation.Limits;
 import com.svi.validation.Patterns;

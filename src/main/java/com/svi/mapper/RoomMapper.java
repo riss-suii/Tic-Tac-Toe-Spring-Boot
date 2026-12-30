@@ -1,11 +1,11 @@
 package com.svi.mapper;
 
 import com.svi.enums.ResponseMessage;
-import com.svi.dto.response.MessageResponse;
-import com.svi.dto.response.RoomDto;
-import com.svi.dto.response.RoomListResponse;
-import com.svi.dto.response.RoomResponse;
-import com.svi.dto.response.SeatResponse;
+import com.svi.dto.response.common.MessageResponse;
+import com.svi.dto.response.room.RoomDto;
+import com.svi.dto.response.room.RoomListResponse;
+import com.svi.dto.response.room.RoomResponse;
+import com.svi.dto.response.room.SeatResponse;
 import com.svi.enums.GameStatus;
 import com.svi.model.Room;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.svi.controller;
 
-import com.svi.dto.response.GameListResponse;
+import com.svi.dto.response.game.GameListResponse;
 import com.svi.service.PlayerService;
 import com.svi.validation.Limits;
 import jakarta.validation.constraints.Max;

@@ -1,7 +1,7 @@
 package com.svi.controller;
 
 import com.svi.dto.request.DiceRollRequest;
-import com.svi.dto.response.DiceRollResponse;
+import com.svi.dto.response.dice.DiceRollResponse;
 import com.svi.service.DiceRollService;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;

@@ -1,4 +1,4 @@
-package com.svi.dto.response;
+package com.svi.dto.response.room;
 
 import com.svi.enums.GameStatus;
 import java.util.List;

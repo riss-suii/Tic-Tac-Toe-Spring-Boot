@@ -1,7 +1,7 @@
 package com.svi.controller;
 
 import com.svi.dto.request.SignalRequest;
-import com.svi.dto.response.SignalResponse;
+import com.svi.dto.response.signal.SignalResponse;
 import com.svi.service.SignalService;
 import com.svi.validation.Limits;
 import com.svi.validation.Patterns;

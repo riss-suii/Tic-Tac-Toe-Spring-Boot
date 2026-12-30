@@ -1,7 +1,7 @@
 package com.svi.service.impl;
 
 import com.svi.dto.request.DiceRollRequest;
-import com.svi.dto.response.DiceRollResponse;
+import com.svi.dto.response.dice.DiceRollResponse;
 import com.svi.mapper.DiceRollMapper;
 import com.svi.model.RollState;
 import com.svi.model.Symbols;

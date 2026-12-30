@@ -1,7 +1,7 @@
 package com.svi.mapper;
 
 import com.svi.enums.ResponseMessage;
-import com.svi.dto.response.DiceRollResponse;
+import com.svi.dto.response.dice.DiceRollResponse;
 import com.svi.model.RollState;
 import com.svi.enums.RollStatus;
 import org.springframework.stereotype.Component;

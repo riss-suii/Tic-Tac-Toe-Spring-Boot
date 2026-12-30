@@ -2,11 +2,11 @@ package com.svi.mapper;
 
 import com.svi.enums.ResponseMessage;
 import com.svi.dto.request.SaveMoveRequest;
-import com.svi.dto.response.GameIdDto;
-import com.svi.dto.response.GameListResponse;
-import com.svi.dto.response.MoveDto;
-import com.svi.dto.response.MoveListResponse;
-import com.svi.dto.response.SaveMoveResponse;
+import com.svi.dto.response.game.GameIdDto;
+import com.svi.dto.response.game.GameListResponse;
+import com.svi.dto.response.game.MoveDto;
+import com.svi.dto.response.game.MoveListResponse;
+import com.svi.dto.response.game.SaveMoveResponse;
 import com.svi.enums.GameStatus;
 import com.svi.model.Move;
 import java.util.List;

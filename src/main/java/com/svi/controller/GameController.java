@@ -1,8 +1,8 @@
 package com.svi.controller;
 
 import com.svi.dto.request.SaveMoveRequest;
-import com.svi.dto.response.MoveListResponse;
-import com.svi.dto.response.SaveMoveResponse;
+import com.svi.dto.response.game.MoveListResponse;
+import com.svi.dto.response.game.SaveMoveResponse;
 import com.svi.service.GameService;
 import com.svi.validation.Limits;
 import jakarta.validation.Valid;

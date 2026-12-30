@@ -2,7 +2,7 @@ package com.svi.service.impl;
 
 import com.svi.enums.ResponseMessage;
 import com.svi.dto.request.SignalRequest;
-import com.svi.dto.response.SignalResponse;
+import com.svi.dto.response.signal.SignalResponse;
 import com.svi.mapper.SignalMapper;
 import com.svi.model.SignalState;
 import com.svi.repository.SignalRepository;

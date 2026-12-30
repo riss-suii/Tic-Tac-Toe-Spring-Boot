@@ -1,4 +1,4 @@
-package com.svi.dto.response;
+package com.svi.dto.response.dice;
 
 import com.svi.enums.RollStatus;
 
