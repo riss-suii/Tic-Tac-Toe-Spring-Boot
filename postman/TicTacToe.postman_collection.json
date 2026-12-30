@@ -1115,7 +1115,8 @@
                   "});",
                   "pm.test(\"msg is \\\"Invalid request.\\\"\", function () {",
                   "    pm.expect(pm.response.json().msg).to.eql(\"Invalid request.\");",
-                  "});"
+                  "});",
+                  "pm.test(\"code is \\\"GEN-400\\\"\", function () { pm.expect(pm.response.json().code).to.eql(\"GEN-400\"); });"
                 ]
               }
             }
@@ -1611,7 +1612,8 @@
                   "});",
                   "pm.test(\"msg is \\\"Record not found.\\\"\", function () {",
                   "    pm.expect(pm.response.json().msg).to.eql(\"Record not found.\");",
-                  "});"
+                  "});",
+                  "pm.test(\"code is \\\"REC-404\\\"\", function () { pm.expect(pm.response.json().code).to.eql(\"REC-404\"); });"
                 ]
               }
             }
@@ -2206,7 +2208,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });"
+                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"code is \\\"GAME-NOT-YOUR-TURN\\\"\", function () { pm.expect(pm.response.json().code).to.eql(\"GAME-NOT-YOUR-TURN\"); });"
                 ]
               }
             }
@@ -2281,7 +2284,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Pagination fields are present', function () { const j = pm.response.json(); pm.expect(j.page).to.eql(0); pm.expect(j.size).to.eql(20); pm.expect(j.total).to.be.at.least(j.list.length); });"
                 ]
               }
             }
@@ -2363,6 +2367,35 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prometheus metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rootUrl}}/actuator/prometheus",
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "prometheus"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('service_calls metric is exposed', function () { pm.expect(pm.response.text()).to.include('service_calls_seconds_count'); });"
                 ]
               }
             }
