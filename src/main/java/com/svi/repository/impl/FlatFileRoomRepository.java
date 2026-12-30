@@ -3,13 +3,13 @@ package com.svi.repository.impl;
 import com.svi.config.AppProperties;
 import com.svi.enums.ErrorMessage;
 import com.svi.exception.StorageException;
+import com.svi.enums.Symbol;
 import com.svi.model.Room;
 import com.svi.repository.RoomRepository;
-import com.svi.validation.Patterns;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -59,8 +59,12 @@ public class FlatFileRoomRepository implements RoomRepository {
 
     @Override
     public void save(Room room) {
-        String line = String.join(",", room.key(), Boolean.toString(room.started()), room.lastTile(),
-                String.join(",", room.cells()));
+        List<String> fields = new ArrayList<>();
+        fields.add(room.key());
+        fields.add(Boolean.toString(room.started()));
+        fields.add(room.lastTile() == null ? "" : room.lastTile().name());
+        room.cells().forEach(cell -> fields.add(cell == null ? "" : cell.name()));
+        String line = String.join(",", fields);
         Path file = fileFor(room.key());
         synchronized (locks.forFile(file)) {
             try {
@@ -95,15 +99,17 @@ public class FlatFileRoomRepository implements RoomRepository {
                 throw new StorageException(ErrorMessage.UNABLE_TO_READ,
                         new IOException("Malformed room record in " + file.getFileName()));
             }
-            List<String> cells = List.of(Arrays.copyOfRange(fields, FIRST_CELL, fields.length));
-            if ((!fields[2].isEmpty() && !fields[2].matches(Patterns.SYMBOL))
-                    || cells.stream().anyMatch(cell -> !cell.isEmpty() && !cell.matches(Patterns.SYMBOL))) {
-                throw new StorageException(ErrorMessage.UNABLE_TO_READ,
-                        new IOException("Invalid cell value in " + file.getFileName()));
+            List<Symbol> cells = new ArrayList<>();
+            for (int i = FIRST_CELL; i < fields.length; i++) {
+                cells.add(parseSymbol(fields[i]));
             }
-            return new Room(fields[0], Boolean.parseBoolean(fields[1]), fields[2], cells);
-        } catch (IOException e) {
+            return new Room(fields[0], Boolean.parseBoolean(fields[1]), parseSymbol(fields[2]), cells);
+        } catch (IOException | IllegalArgumentException e) {
             throw new StorageException(ErrorMessage.UNABLE_TO_READ, e);
         }
+    }
+
+    private static Symbol parseSymbol(String field) {
+        return field.isEmpty() ? null : Symbol.valueOf(field);
     }
 }

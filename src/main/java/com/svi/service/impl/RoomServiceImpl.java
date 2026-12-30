@@ -11,8 +11,8 @@ import com.svi.exception.GameRuleException;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.RoomMapper;
 import com.svi.enums.GameStatus;
+import com.svi.enums.Symbol;
 import com.svi.model.Room;
-import com.svi.model.Symbols;
 import com.svi.repository.RoomRepository;
 import com.svi.service.support.BoardRules;
 import com.svi.service.support.GameKeys;
@@ -20,6 +20,7 @@ import com.svi.service.support.KeyedLocks;
 import com.svi.service.support.Page;
 import com.svi.service.RoomService;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
@@ -50,11 +51,11 @@ public class RoomServiceImpl implements RoomService {
         synchronized (locks.lockFor(id)) {
             Room room = repository.findByKey(id).orElse(null);
             if (room == null) {
-                Room created = new Room(id, false, "", rules.emptyCells());
+                Room created = new Room(id, false, null, rules.emptyCells());
                 repository.save(created);
                 publishRoom(created);
                 publishLobby();
-                return mapper.toSeatResponse(id, Symbols.X);
+                return mapper.toSeatResponse(id, Symbol.X);
             }
             if (room.started()) {
                 throw new GameRuleException(ErrorMessage.ROOM_FULL);
@@ -63,7 +64,7 @@ public class RoomServiceImpl implements RoomService {
             repository.save(started);
             publishRoom(started);
             publishLobby();
-            return mapper.toSeatResponse(id, Symbols.O);
+            return mapper.toSeatResponse(id, Symbol.O);
         }
     }
 
@@ -84,9 +85,9 @@ public class RoomServiceImpl implements RoomService {
             Room room = find(key);
             int index = rules.indexOf(request.row(), request.column());
             checkRules(room, index, request.tile());
-            List<String> cells = new ArrayList<>(room.cells());
+            List<Symbol> cells = new ArrayList<>(room.cells());
             cells.set(index, request.tile());
-            Room updated = new Room(room.key(), true, request.tile(), List.copyOf(cells));
+            Room updated = new Room(room.key(), true, request.tile(), Collections.unmodifiableList(cells));
             repository.save(updated);
             publishRoom(updated);
             publishLobby();
@@ -106,17 +107,17 @@ public class RoomServiceImpl implements RoomService {
         }
     }
 
-    private void checkRules(Room room, int index, String tile) {
+    private void checkRules(Room room, int index, Symbol tile) {
         if (!room.started()) {
             throw new GameRuleException(ErrorMessage.ROOM_NOT_STARTED);
         }
         if (rules.status(room.cells()) != GameStatus.IN_PROGRESS) {
             throw new GameRuleException(ErrorMessage.GAME_OVER);
         }
-        if (!room.cells().get(index).isEmpty()) {
+        if (room.cells().get(index) != null) {
             throw new GameRuleException(ErrorMessage.CELL_OCCUPIED);
         }
-        if (room.lastTile().equals(tile)) {
+        if (room.lastTile() == tile) {
             throw new GameRuleException(ErrorMessage.NOT_YOUR_TURN);
         }
     }

@@ -1,5 +1,7 @@
 package com.svi.dto.response.game;
 
-public record MoveDto(String gameid, String playerid, String playerName, String symbol, int location,
+import com.svi.enums.Symbol;
+
+public record MoveDto(String gameid, String playerid, String playerName, Symbol symbol, int location,
                       String datesave) {
 }

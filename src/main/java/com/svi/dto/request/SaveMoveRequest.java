@@ -1,5 +1,6 @@
 package com.svi.dto.request;
 
+import com.svi.enums.Symbol;
 import com.svi.validation.Limits;
 import com.svi.validation.Patterns;
 import com.svi.validation.ValidDateTime;
@@ -13,7 +14,7 @@ public record SaveMoveRequest(
         @NotNull UUID gameid,
         @NotNull UUID playerid,
         @NotNull @Pattern(regexp = Patterns.PLAYER_NAME) String playerName,
-        @NotNull @Pattern(regexp = Patterns.SYMBOL) String symbol,
+        @NotNull Symbol symbol,
         @NotNull @Min(Limits.MIN_LOCATION) @Max(Limits.MAX_LOCATION) Integer location,
         @NotNull @ValidDateTime String datesave) {
 }

@@ -9,6 +9,7 @@ import com.svi.exception.InvalidRequestException;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.MoveMapper;
 import com.svi.enums.GameStatus;
+import com.svi.enums.Symbol;
 import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
 import com.svi.service.support.BoardRules;
@@ -73,7 +74,7 @@ public class GameServiceImpl implements GameService {
     }
 
     private GameStatus statusOf(List<Move> moves) {
-        List<String> cells = new ArrayList<>(rules.emptyCells());
+        List<Symbol> cells = new ArrayList<>(rules.emptyCells());
         moves.forEach(move -> cells.set(move.location(), move.symbol()));
         return rules.status(cells);
     }

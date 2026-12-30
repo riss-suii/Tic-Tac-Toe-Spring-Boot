@@ -7,6 +7,7 @@ import com.svi.dto.response.room.RoomListResponse;
 import com.svi.dto.response.room.RoomResponse;
 import com.svi.dto.response.room.SeatResponse;
 import com.svi.enums.GameStatus;
+import com.svi.enums.Symbol;
 import com.svi.model.Room;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -14,10 +15,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class RoomMapper {
     public RoomDto toDto(Room room, GameStatus status) {
-        return new RoomDto(room.key(), room.started(), status, room.cells());
+        List<String> cells = room.cells().stream()
+                .map(cell -> cell == null ? "" : cell.name())
+                .toList();
+        return new RoomDto(room.key(), room.started(), status, cells);
     }
 
-    public SeatResponse toSeatResponse(String key, String tile) {
+    public SeatResponse toSeatResponse(String key, Symbol tile) {
         return new SeatResponse(key, tile, ResponseMessage.ROOM_JOINED.text());
     }
 

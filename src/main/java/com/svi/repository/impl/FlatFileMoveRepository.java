@@ -3,9 +3,9 @@ package com.svi.repository.impl;
 import com.svi.config.AppProperties;
 import com.svi.enums.ErrorMessage;
 import com.svi.exception.StorageException;
+import com.svi.enums.Symbol;
 import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
-import com.svi.validation.Patterns;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -48,7 +48,7 @@ public class FlatFileMoveRepository implements MoveRepository {
 
     @Override
     public void save(Move move) {
-        String record = String.join(",", move.gameId(), move.playerId(), move.playerName(), move.symbol(),
+        String record = String.join(",", move.gameId(), move.playerId(), move.playerName(), move.symbol().name(),
                 Integer.toString(move.location()), move.dateSave());
         synchronized (locks.forFile(gameFile(move.gameId()))) {
             append(gameFile(move.gameId()), record);
@@ -91,11 +91,18 @@ public class FlatFileMoveRepository implements MoveRepository {
 
     private Move parse(String line) {
         String[] fields = line.split(",", -1);
-        if (fields.length != FIELD_COUNT || !fields[3].matches(Patterns.SYMBOL) || !fields[4].matches("[0-8]")) {
+        if (fields.length != FIELD_COUNT || !fields[4].matches("[0-8]")) {
             LOG.warn("Skipping invalid move record");
             return null;
         }
-        return new Move(fields[0], fields[1], fields[2], fields[3], Integer.parseInt(fields[4]), fields[5]);
+        Symbol symbol;
+        try {
+            symbol = Symbol.valueOf(fields[3]);
+        } catch (IllegalArgumentException e) {
+            LOG.warn("Skipping invalid move record");
+            return null;
+        }
+        return new Move(fields[0], fields[1], fields[2], symbol, Integer.parseInt(fields[4]), fields[5]);
     }
 
     private Path gameFile(String gameId) {

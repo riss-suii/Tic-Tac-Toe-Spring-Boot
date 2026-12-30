@@ -1,7 +1,7 @@
 package com.svi.service.support;
 
 import com.svi.enums.GameStatus;
-import com.svi.model.Symbols;
+import com.svi.enums.Symbol;
 import java.util.Collections;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -16,21 +16,21 @@ public class BoardRules {
             {0, 4, 8}, {2, 4, 6}
     };
 
-    public List<String> emptyCells() {
-        return Collections.nCopies(CELL_COUNT, "");
+    public List<Symbol> emptyCells() {
+        return Collections.nCopies(CELL_COUNT, null);
     }
 
     public int indexOf(int row, int column) {
         return row * SIZE + column;
     }
 
-    public GameStatus status(List<String> cells) {
+    public GameStatus status(List<Symbol> cells) {
         for (int[] line : LINES) {
-            String first = cells.get(line[0]);
-            if (!first.isEmpty() && first.equals(cells.get(line[1])) && first.equals(cells.get(line[2]))) {
-                return Symbols.X.equals(first) ? GameStatus.X_WINS : GameStatus.O_WINS;
+            Symbol first = cells.get(line[0]);
+            if (first != null && first == cells.get(line[1]) && first == cells.get(line[2])) {
+                return first == Symbol.X ? GameStatus.X_WINS : GameStatus.O_WINS;
             }
         }
-        return cells.contains("") ? GameStatus.IN_PROGRESS : GameStatus.DRAW;
+        return cells.contains(null) ? GameStatus.IN_PROGRESS : GameStatus.DRAW;
     }
 }
