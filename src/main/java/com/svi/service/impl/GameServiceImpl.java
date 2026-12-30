@@ -1,6 +1,6 @@
 package com.svi.service.impl;
 
-import com.svi.constant.ErrorMessage;
+import com.svi.enums.ErrorMessage;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.MoveListResponse;
 import com.svi.dto.response.SaveMoveResponse;
@@ -8,7 +8,7 @@ import com.svi.exception.GameRuleException;
 import com.svi.exception.InvalidRequestException;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.MoveMapper;
-import com.svi.model.GameStatus;
+import com.svi.enums.GameStatus;
 import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
 import com.svi.service.support.BoardRules;

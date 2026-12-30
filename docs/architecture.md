@@ -21,12 +21,12 @@ controller -> service (interface + impl) -> repository (interface + impl) -> fla
 | `repository` / `repository.impl` | The only classes that read or write files (or hold in-memory state). | `@Repository` |
 | `dto.request` / `dto.response` | Records at the API boundary, with validation constraints. | — |
 | `mapper` | Model/DTO translation. | `@Component` |
-| `model` | Stored records: `Move`, `Room`, `RollState`, `SignalState`; enums `GameStatus`, `RollStatus`; marks `Symbols` (`X`/`O`). | — |
+| `model` | Stored records: `Move`, `Room`, `RollState`, `SignalState`; marks `Symbols` (`X`/`O`). | — |
 | `config` | `AppProperties` (file path, CORS origins from `application.properties`), CORS, STOMP broker, actuator health indicator. | `@Configuration`, `@Component` |
 | `exception` | `DomainException` hierarchy (knows nothing about HTTP) and the one `@RestControllerAdvice`. | `@RestControllerAdvice` |
 | `validation` | `Patterns`, `Limits`, and the custom `@ValidDateTime` constraint. | — |
 | `aspect` | `LoggingAspect`: `@Around` logging (method, duration, failures — no request data) and per-method timers (`service.calls`) over all service implementations; metrics exposed at `/actuator/prometheus`. | `@Aspect`, `@Component` |
-| `constant` | `ErrorMessage`, `ResponseMessage` enums — the single home of message texts. | — |
+| `enums` | All enums together: `ErrorMessage`/`ResponseMessage` (message texts and codes), `GameStatus`, `RollStatus`. | — |
 
 Dependencies are constructor-injected everywhere; there is no field
 injection and no `@Bean` methods.

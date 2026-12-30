@@ -1,6 +1,6 @@
 package com.svi.service.impl;
 
-import com.svi.constant.ResponseMessage;
+import com.svi.enums.ResponseMessage;
 import com.svi.dto.request.SignalRequest;
 import com.svi.dto.response.SignalResponse;
 import com.svi.mapper.SignalMapper;

@@ -1,7 +1,7 @@
 package com.svi.repository.impl;
 
 import com.svi.config.AppProperties;
-import com.svi.constant.ErrorMessage;
+import com.svi.enums.ErrorMessage;
 import com.svi.exception.StorageException;
 import com.svi.model.Room;
 import com.svi.repository.RoomRepository;

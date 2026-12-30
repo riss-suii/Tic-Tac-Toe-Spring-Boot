@@ -1,6 +1,6 @@
 package com.svi.exception;
 
-import com.svi.constant.ErrorMessage;
+import com.svi.enums.ErrorMessage;
 
 public class InvalidRequestException extends DomainException {
     public InvalidRequestException() {

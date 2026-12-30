@@ -1,7 +1,7 @@
 package com.svi.service.impl;
 
-import com.svi.constant.ErrorMessage;
-import com.svi.constant.ResponseMessage;
+import com.svi.enums.ErrorMessage;
+import com.svi.enums.ResponseMessage;
 import com.svi.dto.request.RoomMoveRequest;
 import com.svi.dto.response.RoomDto;
 import com.svi.dto.response.RoomListResponse;
@@ -10,7 +10,7 @@ import com.svi.dto.response.SeatResponse;
 import com.svi.exception.GameRuleException;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.RoomMapper;
-import com.svi.model.GameStatus;
+import com.svi.enums.GameStatus;
 import com.svi.model.Room;
 import com.svi.model.Symbols;
 import com.svi.repository.RoomRepository;

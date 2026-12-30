@@ -1,12 +1,12 @@
 package com.svi.mapper;
 
-import com.svi.constant.ResponseMessage;
+import com.svi.enums.ResponseMessage;
 import com.svi.dto.response.MessageResponse;
 import com.svi.dto.response.RoomDto;
 import com.svi.dto.response.RoomListResponse;
 import com.svi.dto.response.RoomResponse;
 import com.svi.dto.response.SeatResponse;
-import com.svi.model.GameStatus;
+import com.svi.enums.GameStatus;
 import com.svi.model.Room;
 import java.util.List;
 import org.springframework.stereotype.Component;

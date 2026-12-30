@@ -1,13 +1,13 @@
 package com.svi.mapper;
 
-import com.svi.constant.ResponseMessage;
+import com.svi.enums.ResponseMessage;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.GameIdDto;
 import com.svi.dto.response.GameListResponse;
 import com.svi.dto.response.MoveDto;
 import com.svi.dto.response.MoveListResponse;
 import com.svi.dto.response.SaveMoveResponse;
-import com.svi.model.GameStatus;
+import com.svi.enums.GameStatus;
 import com.svi.model.Move;
 import java.util.List;
 import org.springframework.stereotype.Component;

@@ -1,6 +1,6 @@
 package com.svi.mapper;
 
-import com.svi.constant.ResponseMessage;
+import com.svi.enums.ResponseMessage;
 import com.svi.dto.response.SignalResponse;
 import com.svi.model.SignalState;
 import java.util.List;

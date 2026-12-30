@@ -1,4 +1,4 @@
-package com.svi.constant;
+package com.svi.enums;
 
 public enum ErrorMessage {
     BAD_REQUEST("GEN-400", "Invalid request."),

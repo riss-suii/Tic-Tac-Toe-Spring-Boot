@@ -1,6 +1,6 @@
 package com.svi.service.support;
 
-import com.svi.model.GameStatus;
+import com.svi.enums.GameStatus;
 import com.svi.model.Symbols;
 import java.util.Collections;
 import java.util.List;

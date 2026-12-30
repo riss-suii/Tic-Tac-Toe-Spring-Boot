@@ -1,6 +1,6 @@
 package com.svi.exception;
 
-import com.svi.constant.ErrorMessage;
+import com.svi.enums.ErrorMessage;
 
 public abstract class DomainException extends RuntimeException {
     private final ErrorMessage reason;
