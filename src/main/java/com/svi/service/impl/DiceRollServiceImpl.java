@@ -7,8 +7,8 @@ import com.svi.model.RollState;
 import com.svi.model.Symbols;
 import com.svi.repository.RollRepository;
 import com.svi.service.DiceRollService;
-import com.svi.service.GameKeys;
-import com.svi.service.KeyedLocks;
+import com.svi.service.support.GameKeys;
+import com.svi.service.support.KeyedLocks;
 import java.time.Duration;
 import org.springframework.stereotype.Service;
 

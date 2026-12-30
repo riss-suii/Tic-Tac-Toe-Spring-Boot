@@ -1,4 +1,4 @@
-package com.svi.service;
+package com.svi.service.support;
 
 import java.util.concurrent.ConcurrentHashMap;
 

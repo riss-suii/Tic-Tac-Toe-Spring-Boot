@@ -17,7 +17,7 @@ controller -> service (interface + impl) -> repository (interface + impl) -> fla
 | Package | Contents | Stereotype |
 |---|---|---|
 | `controller` | HTTP endpoints only: receive, validate, delegate. No business logic. | `@RestController` |
-| `service` / `service.impl` | Game rules and use cases. No `ResponseEntity`/`HttpStatus` — outcomes are DTOs or exceptions. | `@Service` |
+| `service` / `service.impl` | Game rules and use cases (interfaces in `service`, implementations in `service.impl`, shared helpers like `BoardRules`/`GameKeys`/`Page`/`KeyedLocks` in `service.support`). No `ResponseEntity`/`HttpStatus` — outcomes are DTOs or exceptions. | `@Service` |
 | `repository` / `repository.impl` | The only classes that read or write files (or hold in-memory state). | `@Repository` |
 | `dto.request` / `dto.response` | Records at the API boundary, with validation constraints. | — |
 | `mapper` | Model/DTO translation. | `@Component` |
@@ -85,12 +85,12 @@ into the consistent `{"msg": "...", "code": "..."}` shape by
   `ConcurrentHashMap`, shared via `FileLocks`), so different games/rooms
   never block each other; the in-memory store is a plain
   `ConcurrentHashMap`. Services guard their check-then-act rule sequences
-  with per-key locks (`service.KeyedLocks`, one lock per game, room or
+  with per-key locks (`service.support.KeyedLocks`, one lock per game, room or
   round); lobby snapshots are serialized separately so STOMP lobby
   messages stay in order.
 - List endpoints are paginated: `?page=0&size=20` (size max 100), with
   `page`/`size`/`total` in the response. Slicing is shared via
-  `service.Page`; the lobby STOMP payload always carries all rooms.
+  `service.support.Page`; the lobby STOMP payload always carries all rooms.
 - Repository contracts worth knowing:
   - `MoveRepository.findByGame` returns moves in the order they were saved.
   - `RoomRepository.delete` returns `false` when there was nothing to

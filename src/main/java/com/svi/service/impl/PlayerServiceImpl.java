@@ -5,7 +5,7 @@ import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.MoveMapper;
 import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
-import com.svi.service.Page;
+import com.svi.service.support.Page;
 import com.svi.service.PlayerService;
 import java.util.Comparator;
 import java.util.List;

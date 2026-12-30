@@ -1,4 +1,4 @@
-package com.svi.service;
+package com.svi.service.support;
 
 import com.svi.model.GameStatus;
 import com.svi.model.Symbols;
