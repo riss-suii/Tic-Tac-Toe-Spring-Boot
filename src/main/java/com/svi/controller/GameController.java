@@ -5,11 +5,10 @@ import com.svi.dto.response.MoveListResponse;
 import com.svi.dto.response.SaveMoveResponse;
 import com.svi.service.GameService;
 import com.svi.validation.Limits;
-import com.svi.validation.Patterns;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Pattern;
+import java.util.UUID;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,7 +35,7 @@ public class GameController {
     }
 
     @GetMapping("/{gameid}")
-    public MoveListResponse moves(@PathVariable("gameid") @Pattern(regexp = Patterns.UUID) String gameId,
+    public MoveListResponse moves(@PathVariable("gameid") UUID gameId,
                                   @RequestParam(defaultValue = "0") @Min(0) @Max(Limits.MAX_PAGE) int page,
                                   @RequestParam(defaultValue = "20") @Min(1) @Max(Limits.MAX_PAGE_SIZE) int size) {
         return service.getMoves(gameId, page, size);

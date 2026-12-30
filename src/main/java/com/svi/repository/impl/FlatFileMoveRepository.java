@@ -14,6 +14,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,9 +74,18 @@ public class FlatFileMoveRepository implements MoveRepository {
     public List<String> findGameIdsByPlayer(String playerId) {
         synchronized (locks.forFile(playerFile(playerId))) {
             return readLines(playerFile(playerId)).stream()
-                    .filter(line -> line.matches(Patterns.UUID))
+                    .filter(FlatFileMoveRepository::isUuid)
                     .map(line -> line.toLowerCase(Locale.ROOT))
                     .toList();
+        }
+    }
+
+    private static boolean isUuid(String line) {
+        try {
+            UUID.fromString(line);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 

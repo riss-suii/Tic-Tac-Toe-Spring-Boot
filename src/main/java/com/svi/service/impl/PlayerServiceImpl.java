@@ -9,8 +9,8 @@ import com.svi.service.Page;
 import com.svi.service.PlayerService;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -26,8 +26,8 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public GameListResponse getGames(String playerId, int page, int size) {
-        List<String> gameIds = repository.findGameIdsByPlayer(playerId.toLowerCase(Locale.ROOT));
+    public GameListResponse getGames(UUID playerId, int page, int size) {
+        List<String> gameIds = repository.findGameIdsByPlayer(playerId.toString());
         if (gameIds.isEmpty()) {
             throw new RecordNotFoundException();
         }

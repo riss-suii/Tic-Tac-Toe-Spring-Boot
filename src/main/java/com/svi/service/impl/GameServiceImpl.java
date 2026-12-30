@@ -18,7 +18,7 @@ import com.svi.service.Page;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -50,8 +50,8 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public MoveListResponse getMoves(String gameId, int page, int size) {
-        List<Move> moves = new ArrayList<>(repository.findByGame(gameId.toLowerCase(Locale.ROOT)));
+    public MoveListResponse getMoves(UUID gameId, int page, int size) {
+        List<Move> moves = new ArrayList<>(repository.findByGame(gameId.toString()));
         if (moves.isEmpty()) {
             throw new RecordNotFoundException();
         }

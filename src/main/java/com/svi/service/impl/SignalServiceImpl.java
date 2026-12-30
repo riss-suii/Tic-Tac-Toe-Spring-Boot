@@ -10,7 +10,6 @@ import com.svi.service.GameKeys;
 import com.svi.service.KeyedLocks;
 import com.svi.service.SignalService;
 import java.time.Duration;
-import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
@@ -61,7 +60,7 @@ public class SignalServiceImpl implements SignalService {
                                   Function<SignalState, Set<String>> signal) {
         SignalState state = current(key, request.round());
         SignalState saved = new SignalState(copy(state.rematch()), copy(state.leave()), System.currentTimeMillis());
-        signal.apply(saved).add(request.playerid().toLowerCase(Locale.ROOT));
+        signal.apply(saved).add(request.playerid().toString());
         repository.save(GameKeys.roundId(key, request.round()), saved);
         return mapper.toResponse(GameKeys.normalise(key), request.round(), saved, ResponseMessage.SIGNAL_SAVED);
     }

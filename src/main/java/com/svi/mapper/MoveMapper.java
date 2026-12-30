@@ -10,15 +10,14 @@ import com.svi.dto.response.SaveMoveResponse;
 import com.svi.model.GameStatus;
 import com.svi.model.Move;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.stereotype.Component;
 
 @Component
 public class MoveMapper {
     public Move toModel(SaveMoveRequest request) {
         return new Move(
-                request.gameid().toLowerCase(Locale.ROOT),
-                request.playerid().toLowerCase(Locale.ROOT),
+                request.gameid().toString(),
+                request.playerid().toString(),
                 request.playerName().trim(),
                 request.symbol(),
                 request.location(),
