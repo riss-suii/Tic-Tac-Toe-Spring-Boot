@@ -1,4 +1,4 @@
-package com.svi.dto.response.common;
+package com.svi.dto.response.shared;
 
 public record MessageResponse(String msg, String code) {
 }

@@ -1,7 +1,7 @@
 package com.svi.mapper;
 
 import com.svi.enums.ResponseMessage;
-import com.svi.dto.response.common.MessageResponse;
+import com.svi.dto.response.shared.MessageResponse;
 import com.svi.dto.response.room.RoomDto;
 import com.svi.dto.response.room.RoomListResponse;
 import com.svi.dto.response.room.RoomResponse;

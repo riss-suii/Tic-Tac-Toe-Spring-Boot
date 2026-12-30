@@ -1,7 +1,7 @@
 package com.svi.exception;
 
 import com.svi.enums.ErrorMessage;
-import com.svi.dto.response.common.MessageResponse;
+import com.svi.dto.response.shared.MessageResponse;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

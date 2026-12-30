@@ -19,7 +19,7 @@ controller -> service (interface + impl) -> repository (interface + impl) -> fla
 | `controller` | HTTP endpoints only: receive, validate, delegate. No business logic. | `@RestController` |
 | `service` / `service.impl` | Game rules and use cases (interfaces in `service`, implementations in `service.impl`, shared helpers like `BoardRules`/`GameKeys`/`Page`/`KeyedLocks` in `service.support`). No `ResponseEntity`/`HttpStatus` — outcomes are DTOs or exceptions. | `@Service` |
 | `repository` / `repository.impl` | The only classes that read or write files (or hold in-memory state). | `@Repository` |
-| `dto.request` / `dto.response` | Records at the API boundary, with validation constraints. Responses are grouped by feature (`game`, `room`, `dice`, `signal`, `common`). | — |
+| `dto.request` / `dto.response` | Records at the API boundary, with validation constraints. Responses are grouped by feature (`game`, `room`, `dice`, `signal`, plus `shared` for cross-cutting ones like `MessageResponse`). | — |
 | `mapper` | Model/DTO translation. | `@Component` |
 | `model` | Stored records: `Move`, `Room`, `RollState`, `SignalState`; marks `Symbols` (`X`/`O`). | — |
 | `config` | `AppProperties` (file path, CORS origins from `application.properties`), CORS, STOMP broker, actuator health indicator. | `@Configuration`, `@Component` |
