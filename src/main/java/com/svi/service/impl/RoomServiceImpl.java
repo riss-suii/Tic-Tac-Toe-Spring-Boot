@@ -11,7 +11,6 @@ import com.svi.exception.GameRuleException;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.mapper.RoomMapper;
 import com.svi.enums.GameStatus;
-import com.svi.config.LobbySubscriptionTracker;
 import com.svi.enums.Symbol;
 import com.svi.model.Room;
 import com.svi.repository.RoomRepository;
@@ -37,15 +36,13 @@ public class RoomServiceImpl implements RoomService {
     private final RoomMapper mapper;
     private final BoardRules rules;
     private final SimpMessagingTemplate broker;
-    private final LobbySubscriptionTracker lobbySubscribers;
 
     public RoomServiceImpl(RoomRepository repository, RoomMapper mapper, BoardRules rules,
-                           SimpMessagingTemplate broker, LobbySubscriptionTracker lobbySubscribers) {
+                           SimpMessagingTemplate broker) {
         this.repository = repository;
         this.mapper = mapper;
         this.rules = rules;
         this.broker = broker;
-        this.lobbySubscribers = lobbySubscribers;
     }
 
     @Override
@@ -142,9 +139,6 @@ public class RoomServiceImpl implements RoomService {
     }
 
     private void publishLobby() {
-        if (!lobbySubscribers.hasLobbySubscribers()) {
-            return;
-        }
         synchronized (lobbyLock) {
             List<RoomDto> rooms = allRoomDtos();
             broker.convertAndSend(LOBBY_TOPIC, mapper.toRoomListResponse(rooms, 0, rooms.size(), rooms.size()));
