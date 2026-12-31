@@ -47,7 +47,7 @@ row or a full board.
 
 - `records/games/<gameid>.txt`: `gameid,playerid,playerName,symbol,location,datesave`
 - `records/players/<playerid>.txt`: one game id per line
-- `records/room-<KEY>.txt`: `key,started,lastTile,cell0..cell8`
+- `records/rooms/room-<KEY>.txt`: `key,started,lastTile,cell0..cell8`
 
 Rooms survive a restart until reset or deleted, and expire after `tictactoe.room-ttl` (default 1h) without a join/move — an expired room is treated as absent and its file deleted on next access. Dice and signal syncs are short-lived and stay in memory.
 

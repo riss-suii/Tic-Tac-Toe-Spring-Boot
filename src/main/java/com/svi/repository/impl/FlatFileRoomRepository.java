@@ -33,7 +33,7 @@ public class FlatFileRoomRepository implements RoomRepository {
     private final Duration roomTtl;
 
     public FlatFileRoomRepository(AppProperties properties) {
-        this.folder = properties.recordsPath();
+        this.folder = properties.recordsPath().resolve("rooms");
         this.roomTtl = properties.roomTtl();
     }
 
