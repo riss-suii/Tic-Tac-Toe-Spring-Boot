@@ -11,6 +11,7 @@ Set `JAVA_HOME` to a JDK 25, then:
 
 - API: `http://localhost:8081/tictactoeserver/api/v1`
 - Health: `http://localhost:8081/tictactoeserver/actuator/health`
+- Metrics: `http://localhost:8081/tictactoeserver/actuator/prometheus`
 
 Settings are in `src/main/resources/application.properties`.
 
@@ -35,7 +36,7 @@ STOMP topics) are in [docs/architecture.md](docs/architecture.md).
 List endpoints (`GET /games/{gameid}`, `GET /players/{playerid}/games`, `GET /rooms`) accept
 `?page=0&size=20` (size max 100) and include `page`, `size` and `total` in the response.
 
-Errors are `{"msg": "..."}`: 400 invalid input, 404 not found, 405, 415, 409 game rule
+Errors are `{"msg": "...", "code": "..."}` (stable codes like `GEN-400`, `REC-404`): 400 invalid input, 404 not found, 405, 415, 409 game rule
 (taken cell, wrong turn, game over, room full, not started), 500, 503.
 
 ## Game rules
@@ -56,8 +57,8 @@ Rooms survive a restart until reset or deleted, and expire after `tictactoe.room
 Connect to `/ws` (with SockJS fallback) under the context path, e.g.
 `http://localhost:8081/tictactoeserver/ws`, then subscribe:
 
-- `/topic/rooms/{KEY}` — the board (`RoomDto`) after every join/move; on delete, `{"msg": "Room deleted."}`
-- `/topic/rooms` — the lobby (`RoomListResponse`) after every join/move/delete
+- `/topic/rooms/{KEY}` — the board (`RoomDto`) after every join/move; on delete, `{"msg": "Room deleted.", "code": "ROOM_DELETED"}`
+- `/topic/rooms` — the lobby (`RoomListResponse`) after every join/move/delete, built only while a lobby subscriber is connected
 
 Messages are published by `RoomServiceImpl` whenever a room changes.
 
