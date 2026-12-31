@@ -58,7 +58,7 @@ Connect to `/ws` (with SockJS fallback) under the context path, e.g.
 `http://localhost:8081/tictactoeserver/ws`, then subscribe:
 
 - `/topic/rooms/{KEY}` — the board (`RoomDto`) after every join/move; on delete, `{"msg": "Room deleted.", "code": "ROOM_DELETED"}`
-- `/topic/rooms` — the lobby (`RoomListResponse`) after every join/move/delete, built only while a lobby subscriber is connected
+- `/topic/rooms` — the lobby (`RoomListResponse`) after every join/move/delete
 
 Messages are published by `RoomServiceImpl` whenever a room changes.
 
