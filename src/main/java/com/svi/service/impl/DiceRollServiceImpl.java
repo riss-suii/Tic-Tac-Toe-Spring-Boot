@@ -35,16 +35,45 @@ public class DiceRollServiceImpl implements DiceRollService {
         synchronized (locks.lockFor(id)) {
             long now = System.currentTimeMillis();
             repository.deleteIf(state -> isExpired(state, now));
-            RollState old = repository.findById(id).orElse(new RollState(false, false, NOT_SET, now));
+            RollState old = repository.findById(id).orElse(new RollState(false, false, NOT_SET, now, null));
             boolean xReady = old.xReady() || request.tile() == Symbol.X;
             boolean oReady = old.oReady() || request.tile() == Symbol.O;
             boolean go = xReady && oReady;
             long startAt = go && old.startAtMillis() == NOT_SET ? now + GRACE_MS : old.startAtMillis();
-            RollState saved = new RollState(xReady, oReady, startAt, now);
+            Symbol first = old.first();
+            if (go && first == null) {
+                first = decideFirst(key + '#' + request.round());
+            }
+            RollState saved = new RollState(xReady, oReady, startAt, now, first);
             repository.save(id, saved);
             long delayMs = go ? Math.max(0, startAt - now) : 0;
             return mapper.toResponse(key, request.tile(), request.round(), saved, delayMs);
         }
+    }
+
+    private static Symbol decideFirst(String seed) {
+        for (int attempt = 0; attempt < 20; attempt++) {
+            int x = face(seed + '#' + attempt, 'X');
+            int o = face(seed + '#' + attempt, 'O');
+            if (x != o) {
+                return x > o ? Symbol.X : Symbol.O;
+            }
+        }
+        return Symbol.X;
+    }
+
+    private static int face(String seed, char player) {
+        return (int) (hash(seed + '|' + player) % 6) + 1;
+    }
+
+    private static long hash(String text) {
+        int h = 1779033703 ^ text.length();
+        for (int i = 0; i < text.length(); i++) {
+            h = (h ^ text.charAt(i)) * (int) 3432918353L;
+        }
+        h = (h ^ (h >>> 16)) * (int) 2246822507L;
+        h = (h ^ (h >>> 13)) * (int) 3266489909L;
+        return Integer.toUnsignedLong(h ^ (h >>> 16));
     }
 
     private static boolean isExpired(RollState state, long now) {

@@ -14,6 +14,6 @@ public class DiceRollMapper {
         ResponseMessage message = status == RollStatus.GO
                 ? ResponseMessage.DICE_READY : ResponseMessage.DICE_WAITING;
         return new DiceRollResponse(key, tile, round, status, state.xReady(), state.oReady(),
-                delayMs, state.startAtMillis(), message.text());
+                delayMs, state.startAtMillis(), state.first(), message.text());
     }
 }
