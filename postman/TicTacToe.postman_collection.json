@@ -1964,7 +1964,8 @@
                   "    pm.expect(json.delayMs).to.be.at.most(1200);",
                   "    pm.expect(json.startAt).to.be.a(\"number\");",
                   "});",
-                  "pm.collectionVariables.set('diceStartAt', json.startAt);"
+                  "pm.collectionVariables.set('diceStartAt', json.startAt);",
+                  "pm.test(\"first is decided by the server\", function () { pm.expect([\"X\", \"O\"]).to.include(json.first); });"
                 ]
               }
             }

@@ -82,7 +82,9 @@ into the consistent `{"msg": "...", "code": "..."}` shape by
 - **Dice rolls and rematch/leave signals are short-lived sync data** and
   stay in memory (`InMemoryStore`, shared by both repositories). The
   service layer expires them: waiting dice rolls and signals after
-  10 minutes, a completed dice "GO" after 1 minute.
+  10 minutes, a completed dice "GO" after 1 minute. The backend decides
+  who moves first when both players roll (seeded by `key#round`) and
+  returns it as `first` in the dice response.
 - Flat-file repositories lock **per file** (one lock object per path in a
   `ConcurrentHashMap`, shared via `FileLocks`), so different games/rooms
   never block each other; the in-memory store is a plain
