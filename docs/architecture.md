@@ -122,7 +122,9 @@ change:
 
 - `/topic/rooms/{KEY}` — board updates as `RoomDto`; after deletion,
   `{"msg": "Room deleted."}`.
-- `/topic/rooms` — lobby updates as the full `RoomListResponse`.
+- `/topic/rooms` — lobby updates as the full `RoomListResponse`. The
+  snapshot is built only while at least one client is subscribed
+  (`LobbySubscriptionTracker`); with no lobby subscribers, mutations skip it.
 
 ## Migration notes (Java 8/JAX-RS → Spring Boot 4/Java 25)
 
