@@ -2,21 +2,27 @@ package com.svi.repository.impl;
 
 import com.svi.config.AppProperties;
 import com.svi.enums.ErrorMessage;
-import com.svi.exception.StorageException;
 import com.svi.enums.Symbol;
+import com.svi.exception.StorageException;
 import com.svi.model.Room;
 import com.svi.repository.RoomRepository;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class FlatFileRoomRepository implements RoomRepository {
+    private static final Logger LOG = LoggerFactory.getLogger(FlatFileRoomRepository.class);
     private static final String PREFIX = "room-";
     private static final String SUFFIX = ".txt";
     private static final int FIRST_CELL = 3;
@@ -24,16 +30,21 @@ public class FlatFileRoomRepository implements RoomRepository {
 
     private final FileLocks locks = new FileLocks();
     private final Path folder;
+    private final Duration roomTtl;
 
     public FlatFileRoomRepository(AppProperties properties) {
         this.folder = properties.recordsPath();
+        this.roomTtl = properties.roomTtl();
     }
 
     @Override
     public Optional<Room> findByKey(String key) {
         Path file = fileFor(key);
         synchronized (locks.forFile(file)) {
-            return Files.isRegularFile(file) ? Optional.of(read(file)) : Optional.empty();
+            if (!Files.isRegularFile(file) || deleteIfExpired(file)) {
+                return Optional.empty();
+            }
+            return Optional.of(read(file));
         }
     }
 
@@ -48,9 +59,10 @@ public class FlatFileRoomRepository implements RoomRepository {
                     .sorted()
                     .map(file -> {
                         synchronized (locks.forFile(file)) {
-                            return read(file);
+                            return deleteIfExpired(file) ? null : read(file);
                         }
                     })
+                    .filter(Objects::nonNull)
                     .toList();
         } catch (IOException e) {
             throw new StorageException(ErrorMessage.UNABLE_TO_READ, e);
@@ -111,5 +123,25 @@ public class FlatFileRoomRepository implements RoomRepository {
 
     private static Symbol parseSymbol(String field) {
         return field.isEmpty() ? null : Symbol.valueOf(field);
+    }
+
+    private boolean deleteIfExpired(Path file) {
+        if (!isExpired(file)) {
+            return false;
+        }
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            LOG.warn("Could not delete expired room file {}", file.getFileName());
+        }
+        return true;
+    }
+
+    private boolean isExpired(Path file) {
+        try {
+            return Files.getLastModifiedTime(file).toInstant().isBefore(Instant.now().minus(roomTtl));
+        } catch (IOException e) {
+            throw new StorageException(ErrorMessage.UNABLE_TO_READ, e);
+        }
     }
 }

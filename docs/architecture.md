@@ -76,7 +76,9 @@ into the consistent `{"msg": "...", "code": "..."}` shape by
 
 - **Rooms and moves survive a restart** (flat files, see README for the
   formats). `FlatFileRoomRepository` keeps one file per room; a room file
-  is deleted on reset/delete.
+  is deleted on reset/delete, and lazily expires after `tictactoe.room-ttl`
+  (default 1h) since its last write — expired rooms read as absent and
+  their files are removed on access.
 - **Dice rolls and rematch/leave signals are short-lived sync data** and
   stay in memory (`InMemoryStore`, shared by both repositories). The
   service layer expires them: waiting dice rolls and signals after
